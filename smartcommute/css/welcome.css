@@ -1,0 +1,65 @@
+/* Landing, sign up and log in. On wide screens everything is sized from the width of .stage,
+   so the layout keeps the proportions of the Canva mockup (1366 x 714 below the top bar). */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #ececec; color: #000; font-family: 'Open Sans', sans-serif; overflow-x: hidden; }
+.topbar { height: 54px; background: #211d70; display: flex; justify-content: flex-end; align-items: center; gap: 18px; padding-right: 5.2%; }
+.topbar button { padding: 0; border: 0; background: none; cursor: pointer; opacity: .45; line-height: 0; border-radius: 4px; }
+.topbar button[aria-pressed="true"] { opacity: 1; }
+.topbar img { width: 46px; height: 32px; object-fit: cover; border-radius: 4px; }
+
+h1 { margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; color: #211d70; letter-spacing: -.035em; -webkit-text-stroke: .012em; }
+h1 a { color: inherit; text-decoration: none; }
+h1 span { display: block; color: #5f0f68; letter-spacing: -.015em; }
+.tagline { margin: 0; font-weight: 700; }
+.tagline::before { content: ''; display: block; background: #000; }
+
+.panel { background: #d9d9d9; border: 1px solid #a6a6a6; border-radius: 26px; }
+.panel p { margin: 0; }
+.panel label { display: block; font-weight: 700; font-size: 15px; }
+.panel input { display: block; width: 100%; height: 32px; margin-top: 7px; padding: 0 12px; font: inherit; font-weight: 400; background: transparent; border: 2px solid #a6a6a6; border-radius: 10px; }
+.panel input:focus { outline: none; border-color: #211d70; background: #fff; }
+.btn { display: flex; align-items: center; justify-content: center; width: 168px; height: 41px; border: 1px solid #000; border-radius: 21px; background: #fff; color: #211d70; font: 500 17px 'Open Sans', sans-serif; text-decoration: none; cursor: pointer; }
+.btn.yellow { background: #ffbd10; }
+form .btn { margin: 0 auto; font-weight: 700; }
+.btn:hover { filter: brightness(.95); }
+:focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }
+.start { padding: 24px 36px 30px; }
+.start div { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; }
+.start p { font-size: 17px; }
+form { display: grid; gap: 16px; padding: 18px 28px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.error { color: #a30d0d; font-size: 14px; font-weight: 600; text-align: center; }
+.error:empty { display: none; }
+.switch { font-size: 14px; text-align: center; }
+.switch a { color: #211d70; font-weight: 700; }
+
+@media (min-width: 900px) {
+  .stage { position: relative; container-type: inline-size; width: min(100vw, calc((100vh - 54px) * 1.913)); min-width: 860px; aspect-ratio: 1366 / 714; margin: 0 auto; }
+  /* the map drawing has a gap behind the panel, because the mockup never showed that part */
+  .map { position: absolute; left: 28.04cqw; top: .15cqw; width: 71.96cqw; }
+  .dot { position: absolute; width: 1.76cqw; height: 1.76cqw; border-radius: 50%; }
+  .red { left: 28.9cqw; top: 31.3cqw; background: #ff3131; }
+  .blue { left: 94.4cqw; top: 33.6cqw; background: #38b6ff; }
+  .green { left: 81.6cqw; top: 17.1cqw; background: #7ed957; }
+  .shadow { position: absolute; left: 30cqw; right: 0; top: 44.5cqw; height: 6cqw; background: radial-gradient(closest-side, rgba(0,0,0,.24), transparent); }
+  .pin { position: absolute; left: 24cqw; top: 6.8cqw; width: 9.9cqw; }
+  h1 { position: absolute; left: 5cqw; top: 16.2cqw; font-size: 7cqw; line-height: .86; white-space: nowrap; }
+  h1 span { font-size: 4.3cqw; margin: 0 0 .35em; width: 18.8cqw; text-align: right; line-height: 1; }
+  html[lang="ms"] h1 span { font-size: 3cqw; line-height: 1.43; }
+  .tagline { position: absolute; left: 5.3cqw; top: 28.7cqw; width: 30cqw; font-size: 1.83cqw; line-height: 1.28; }
+  .tagline::before { width: 7.2cqw; height: .3cqw; margin-bottom: 1cqw; }
+  .panel { position: absolute; left: 54.4cqw; top: 24cqw; transform: translateY(-50%); width: 34.3cqw; min-height: 11.6cqw; }
+  .start { top: 23.5cqw; display: flex; flex-direction: column; justify-content: center; }
+}
+@media (min-width: 1600px) and (min-height: 850px) { .panel > * { zoom: 1.35; } .topbar { height: 64px; } }
+@media (max-width: 1150px) and (min-width: 900px) { .btn { width: 130px; } .start { padding: 18px 20px; } }
+@media (max-width: 899px) {
+  .stage { padding: 32px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 520px; margin: 0 auto; }
+  .map, .dot, .shadow { display: none; }
+  .pin { width: 72px; }
+  h1 { font-size: clamp(44px, 17vw, 80px); line-height: .9; }
+  h1 span { font-size: .6em; }
+  .tagline { font-size: 18px; }
+  .tagline::before { width: 80px; height: 4px; margin-bottom: 14px; }
+  .btn { width: 100%; max-width: 200px; }
+}

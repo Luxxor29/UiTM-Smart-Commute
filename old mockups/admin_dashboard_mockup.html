@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCommute UiTM Shah Alam - Admin Panel</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        smartnavy: '#1e1b4b',
+                        smartdark: '#0f172a',
+                        smartpurple: {
+                            50: '#faf5ff',
+                            100: '#f3e8ff',
+                            200: '#e9d5ff',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7e22ce',
+                            800: '#6b21a8',
+                            900: '#581c87',
+                        },
+                        uitmyellow: '#f59e0b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f3f9; }
+        .tab-btn-active {
+            background-color: #7e22ce !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(126, 34, 206, 0.25);
+        }
+        .custom-card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .gate-card-selected {
+            border: 2px solid #7e22ce !important;
+            background-color: #faf5ff !important;
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 flex flex-col antialiased selection:bg-smartpurple-200">
+
+    <!-- TOP SYSTEM BROADCAST SYNC BANNER (REQ-ADM-8) -->
+    <div id="broadcast-banner" class="bg-gradient-to-r from-smartpurple-900 via-smartpurple-800 to-indigo-900 text-white text-xs py-2 px-4 shadow-md flex items-center justify-between z-40">
+        <div class="max-w-7xl mx-auto w-full flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-400/20 text-purple-200 border border-purple-400/30">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-1"></span> LIVE SYNC
+                </span>
+                <span id="broadcast-status-text" class="text-purple-100 truncate">
+                    Broadcast Status: <strong>Synced</strong> — Admin reference data changes take effect for all campus users on their next request.
+                </span>
+            </div>
+            <div class="text-[11px] text-purple-300 hidden md:block">
+                UiTM Shah Alam Central Transit Gateway
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN SMARTCOMMUTE TOP HEADER (Matches Screenshot Style) -->
+    <header class="bg-smartnavy text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                
+                <!-- Left: SmartCommute Badge -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-slate-800/90 border border-purple-500/30 rounded-xl px-3 py-1.5 flex items-center space-x-2">
+                        <i class="fa-solid fa-bus-simple text-amber-400 text-lg"></i>
+                        <span class="font-extrabold text-white text-sm tracking-tight">SmartCommute</span>
+                        <span class="bg-amber-500 text-slate-950 font-bold text-[10px] px-2 py-0.5 rounded-md uppercase tracking-wider">UiTM Shah Alam</span>
+                    </div>
+                </div>
+
+                <!-- Center/Right Header Controls matching Screenshot 3 -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <!-- Congestion Chart Button -->
+                    <button onclick="switchMainTab('insights')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl transition shadow flex items-center space-x-1.5">
+                        <i class="fa-solid fa-chart-column text-xs"></i>
+                        <span class="hidden sm:inline">Congestion Chart</span>
+                    </button>
+
+                    <!-- Buffer Status Indicator -->
+                    <div class="bg-slate-800 border border-slate-700 text-slate-200 text-xs px-3 py-2 rounded-xl flex items-center space-x-1">
+                        <i class="fa-solid fa-gear text-amber-400"></i>
+                        <span class="hidden sm:inline">Buffer:</span>
+                        <strong class="text-purple-300">10 mins</strong>
+                    </div>
+
+                    <!-- Role Switcher Toggle (REQ-ADM-1) -->
+                    <div class="relative inline-block">
+                        <button onclick="toggleUserRole()" id="role-toggle-btn" class="bg-smartpurple-700 hover:bg-smartpurple-600 text-white font-medium text-xs px-3.5 py-2 rounded-xl shadow transition flex items-center space-x-2 border border-purple-400/40">
+                            <i class="fa-solid fa-user-shield text-amber-300"></i>
+                            <span id="role-toggle-label">Role: Admin</span>
+                            <i class="fa-solid fa-arrows-rotate text-[10px] opacity-75"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+        <!-- REQ-ADM-1: ACCESS RESTRICTED CARD (VISIBLE WHEN IN NON-ADMIN ROLE) -->
+        <div id="access-restricted-card" class="hidden w-full my-auto custom-card p-8 sm:p-12 text-center border-2 border-red-200">
+            <div class="w-20 h-20 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <i class="fa-solid fa-user-lock text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Access Restricted (REQ-ADM-1)</h2>
+            <p class="text-slate-600 max-w-lg mx-auto mb-6 text-sm">
+                The system shall restrict access for Administrator features to accounts with the <strong>Administrator role</strong> only. You are currently viewing as a <strong>Student / Passenger</strong>.
+            </p>
+            <button onclick="switchRole('ADMIN')" class="bg-smartpurple-700 hover:bg-smartpurple-800 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition inline-flex items-center space-x-2 text-sm">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Switch to Administrator Role</span>
+            </button>
+        </div>
+
+        <!-- MAIN AUTHORIZED ADMIN CONTENT WRAPPER -->
+        <div id="admin-main-wrapper" class="w-full flex flex-col gap-6">
+
+            <!-- TAB SWITCHER NAV BAR -->
+            <div class="custom-card p-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex space-x-2 w-full sm:w-auto">
+                    <button onclick="switchMainTab('insights')" id="tab-nav-insights" class="tab-btn-active flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-chart-line text-sm"></i>
+                        <span>Insights</span>
+                    </button>
+                    <button onclick="switchMainTab('refdata')" id="tab-nav-refdata" class="bg-slate-100 hover:bg-slate-200 text-slate-700 flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-database text-sm"></i>
+                        <span>Campus Transit Database</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center space-x-2 text-xs font-semibold px-4 py-2 bg-purple-50 text-smartpurple-800 rounded-xl border border-purple-100 w-full sm:w-auto justify-center">
+                    <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                    <span>Database Active</span>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- SECTION 1: MOBILITY INSIGHTS PANEL                       -->
+            <!-- Matches Screenshot 2 UI Layout Exactly                   -->
+            <!-- ========================================================= -->
+            <section id="section-mobility-insights" class="space-y-6">
+                
+                <!-- Main Congestion Box matching Screenshot 2 -->
+                <div class="custom-card overflow-hidden">
+                    <!-- Modal Header Style Banner -->
+                    <div class="bg-smartnavy px-6 py-4 text-white flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400">
+                                <i class="fa-solid fa-torii-gate text-sm"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-base tracking-wide">UiTM Shah Alam Gate Congestion Chart</h3>
+                                <p class="text-xs text-slate-400">Real-Time & Historical Traffic Density Across Campus Gates</p>
+                            </div>
+                        </div>
+                        <span class="bg-purple-900/60 text-purple-200 text-[11px] font-semibold px-3 py-1 rounded-full border border-purple-500/30">
+                            Live Telemetry
+                        </span>
+                    </div>
+
+                    <div class="p-6 space-y-6">
+                        
+                        <!-- GATE SELECTOR CARDS -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Select Campus Access Gate:</label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                
+                                <!-- Gate Card 1 -->
+                                <button onclick="selectGateInsight('main')" id="gate-card-main" class="gate-card-selected text-left p-4 rounded-xl border border-slate-200 transition hover:shadow-md flex flex-col justify-between">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fa-solid fa-archway text-smartpurple-700"></i>
+                                            <span class="font-bold text-sm text-slate-900">Main Gate (Seksyen 2)</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-1">Persiaran Dato' Menteri Roundabout</p>
+                                    <span class="mt-3 inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 w-fit">Open 24/7</span>
+                                </button>
+
+                                <!-- Gate Card 2 -->
+                                <button onclick="selectGateInsight('back')" id="gate-card-back" class="bg-white text-left p-4 rounded-xl border border-slate-200 transition hover:shadow-md flex flex-col justify-between">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fa-solid fa-right-to-bracket text-blue-600"></i>
+                                            <span class="font-bold text-sm text-slate-900">Back Gate (Seksyen 7)</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-1">Near UNISEL / Commercial Hub</p>
+                                    <span class="mt-3 inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 w-fit">Open 24/7</span>
+                                </button>
+
+                                <!-- Gate Card 3 -->
+                                <button onclick="selectGateInsight('hotel')" id="gate-card-hotel" class="bg-white text-left p-4 rounded-xl border border-slate-200 transition hover:shadow-md flex flex-col justify-between">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fa-solid fa-hotel text-amber-600"></i>
+                                            <span class="font-bold text-sm text-slate-900">Hotel UiTM Gate (Pintu 3)</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-1">Seksyen 6 Access Road</p>
+                                    <span class="mt-3 inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 w-fit">Restricted Hours ⚠️</span>
+                                </button>
+
+                            </div>
+                        </div>
+
+                        <!-- CHART CONTAINER WITH PEAK PERIOD BADGE -->
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-2">
+                                <div>
+                                    <h4 id="chart-gate-title" class="font-extrabold text-slate-900 text-sm sm:text-base">
+                                        Main Gate (Seksyen 2 Roundabout) — Hourly Congestion Index
+                                    </h4>
+                                    <p class="text-xs text-slate-500">Scale of 1 (Smooth) to 10 (Severe Queue)</p>
+                                </div>
+                                <span id="chart-peak-badge" class="bg-red-100 border border-red-200 text-red-700 text-xs font-bold px-3 py-1 rounded-full flex items-center space-x-1">
+                                    <i class="fa-regular fa-clock"></i>
+                                    <span>Peak: 07:30 - 08:30 AM</span>
+                                </span>
+                            </div>
+
+                            <!-- Styled Bar Chart Canvas -->
+                            <div class="relative h-64 w-full">
+                                <canvas id="gateCongestionChart"></canvas>
+                            </div>
+
+                            <!-- Legend matching Screenshot 2 -->
+                            <div class="flex flex-wrap items-center justify-center gap-6 mt-4 pt-3 border-t border-slate-200 text-xs font-semibold">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                    <span class="text-slate-600">Low (0 - 3)</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                    <span class="text-slate-600">Moderate (4 - 6)</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                                    <span class="text-slate-600">Peak Rush (7 - 10)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Smart Commute Advice Callout Box (Exact match Screenshot 2) -->
+                        <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4 flex items-start space-x-3">
+                            <div class="w-9 h-9 rounded-xl bg-smartpurple-700 text-white flex items-center justify-center flex-shrink-0 mt-0.5 shadow">
+                                <i class="fa-solid fa-lightbulb text-base"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-xs text-smartpurple-900 uppercase tracking-wider">Smart Commute Advice for this Gate:</h5>
+                                <p id="chart-advice-text" class="text-xs text-slate-700 mt-1 leading-relaxed">
+                                    Main Gate experiences heavy vehicle queuing from Persiaran Dato' Menteri roundabout during morning lectures (07:30 AM - 08:30 AM). Consider using the Back Gate via Seksyen 7 if coming from off-campus housing.
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Aggregated Popular Spots & Faculty Mobility Metric Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="custom-card p-5 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Most Popular Faculty Destination</span>
+                            <h4 class="text-xl font-black text-slate-900 mt-1">FSKM (Computer Science)</h4>
+                            <p class="text-xs text-smartpurple-700 font-semibold mt-1"><i class="fa-solid fa-bus mr-1"></i> 860 shuttle passengers / day</p>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 text-smartpurple-700 rounded-2xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-laptop-code"></i>
+                        </div>
+                    </div>
+
+                    <div class="custom-card p-5 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Top Boarding Stop</span>
+                            <h4 class="text-xl font-black text-slate-900 mt-1">Seksyen 7 Commercial Stop</h4>
+                            <p class="text-xs text-emerald-600 font-semibold mt-1"><i class="fa-solid fa-users mr-1"></i> 225 passengers / hr (5 buses × 45 cap)</p>
+                        </div>
+                        <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-map-pin"></i>
+                        </div>
+                    </div>
+
+                    <div class="custom-card p-5 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Average Campus Buffer</span>
+                            <h4 class="text-xl font-black text-slate-900 mt-1">+20 Mins Total</h4>
+                            <p class="text-xs text-amber-600 font-semibold mt-1"><i class="fa-solid fa-clock mr-1"></i> Peak delay cushion applied</p>
+                        </div>
+                        <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-stopwatch"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- SECTION 2: CAMPUS TRANSIT DATABASE (REFERENCE DATA)       -->
+            <!-- ========================================================= -->
+            <section id="section-refdata" class="space-y-6 hidden">
+                
+                <!-- Filters & Action Bar -->
+                <div class="custom-card p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                    
+                    <!-- Category Filters -->
+                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                        <button onclick="filterCategory('all')" id="cat-filter-all" class="bg-smartpurple-700 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs transition shadow">All Entities</button>
+                        <button onclick="filterCategory('faculty')" id="cat-filter-faculty" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold px-3.5 py-1.5 rounded-xl text-xs transition">Faculties</button>
+                        <button onclick="filterCategory('gate')" id="cat-filter-gate" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold px-3.5 py-1.5 rounded-xl text-xs transition">Gates</button>
+                        <button onclick="filterCategory('stop')" id="cat-filter-stop" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold px-3.5 py-1.5 rounded-xl text-xs transition">Shuttle Stops</button>
+                    </div>
+
+                    <!-- Search and Create Button -->
+                    <div class="flex items-center space-x-3 w-full md:w-auto">
+                        <div class="relative flex-1 md:w-64">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                            <input type="text" id="ref-search-input" onkeyup="renderRefTable()" placeholder="Search code, name..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-smartpurple-600">
+                        </div>
+                        <button onclick="openCreateModal()" class="bg-smartpurple-700 hover:bg-smartpurple-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition flex items-center space-x-2 whitespace-nowrap">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>Create Record</span>
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Reference Data Table -->
+                <div class="custom-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
+                                <tr>
+                                    <th class="py-4 px-5">Category</th>
+                                    <th class="py-4 px-5">Code</th>
+                                    <th class="py-4 px-5">Name & Description</th>
+                                    <th class="py-4 px-5">Status</th>
+                                    <th class="py-4 px-5 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ref-table-body" class="divide-y divide-slate-100">
+                                <!-- Dynamic Rendered Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty Search Result -->
+                    <div id="empty-table-view" class="hidden py-12 text-center">
+                        <i class="fa-solid fa-folder-open text-3xl text-slate-300 mb-2"></i>
+                        <p class="text-slate-500 font-semibold text-xs">No matching reference entities found.</p>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                        <span>Showing <strong id="record-count-display">0</strong> items</span>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: CREATE / UPDATE RECORD (REQ-ADM-3, 4, 6)          -->
+    <!-- ========================================================= -->
+    <div id="record-modal" class="fixed inset-0 bg-smartnavy/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden transform transition-all">
+            
+            <!-- Modal Header -->
+            <div class="bg-smartnavy px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-7 h-7 rounded-lg bg-smartpurple-600 flex items-center justify-center text-white text-xs">
+                        <i id="modal-header-icon" class="fa-solid fa-plus"></i>
+                    </div>
+                    <h3 id="modal-header-title" class="font-bold text-sm">Create New Reference Record</h3>
+                </div>
+                <button onclick="closeRecordModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+            </div>
+
+            <!-- Form -->
+            <form id="record-form" onsubmit="saveRecordForm(event)" class="p-6 space-y-4">
+                <input type="hidden" id="form-record-id">
+
+                <!-- REQ-ADM-6 Validation Banner -->
+                <div id="validation-error-banner" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-xs space-y-1">
+                    <div class="font-bold flex items-center space-x-1.5">
+                        <i class="fa-solid fa-triangle-exclamation text-red-600"></i>
+                        <span>Validation Error (REQ-ADM-6)</span>
+                    </div>
+                    <ul id="validation-error-list" class="list-disc list-inside space-y-0.5 text-[11px] text-red-600"></ul>
+                </div>
+
+                <!-- Entity Type Selection -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Entity Category *</label>
+                    <select id="form-type" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-smartpurple-600 font-semibold">
+                        <option value="faculty">Faculty (Academic Unit)</option>
+                        <option value="gate">Gate (Access Gate)</option>
+                        <option value="stop">Stop (Shuttle Stop)</option>
+                    </select>
+                </div>
+
+                <!-- Code & Status Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Unique Code *</label>
+                        <input type="text" id="form-code" placeholder="e.g. FSKM, GATE-01, STOP-SEC7" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs uppercase focus:outline-none focus:ring-2 focus:ring-smartpurple-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Status</label>
+                        <select id="form-status" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-smartpurple-600 font-semibold">
+                            <option value="Active">Active</option>
+                            <option value="Restricted">Restricted</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Entity Name -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Entity Name / Title *</label>
+                    <input type="text" id="form-name" placeholder="e.g. Seksyen 7 Commercial Bus Stop" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-smartpurple-600">
+                </div>
+
+                <!-- Location / Zone -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Campus Location / Zone *</label>
+                    <input type="text" id="form-location" placeholder="e.g. Commercial Hub Access Road" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-smartpurple-600">
+                </div>
+
+                <!-- Shuttle Stop Frequency Parameters (Visible when category is 'stop') -->
+                <div id="stop-frequency-fields" class="p-3 bg-purple-50/60 rounded-xl border border-purple-100 space-y-3">
+                    <span class="block text-[11px] font-bold text-smartpurple-800 uppercase tracking-wider"><i class="fa-solid fa-bus mr-1"></i> Shuttle Frequency Config</span>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Buses Per Hour</label>
+                            <input type="number" id="form-buses-per-hr" min="1" max="15" value="4" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-smartpurple-600">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Operating Hours/Day</label>
+                            <input type="number" id="form-operating-hrs" min="1" max="24" value="14" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-smartpurple-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Action Buttons -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
+                    <button type="button" onclick="closeRecordModal()" class="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-800">Cancel</button>
+                    <button type="submit" class="bg-smartpurple-700 hover:bg-smartpurple-800 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-md transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Save Record</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: DELETE CONFIRMATION (REQ-ADM-5)                   -->
+    <!-- ========================================================= -->
+    <div id="delete-confirm-modal" class="fixed inset-0 bg-smartnavy/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 text-center transform transition-all">
+            <div class="w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-trash-can text-xl"></i>
+            </div>
+            <h4 class="font-extrabold text-base text-slate-900 mb-1">Delete Reference Record?</h4>
+            <p class="text-xs text-slate-600 mb-6">
+                Are you sure you want to delete <strong id="delete-entity-name" class="text-slate-900"></strong>? (REQ-ADM-5)
+            </p>
+            <div class="flex items-center justify-center space-x-3">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-xl">Cancel</button>
+                <button onclick="confirmDeleteExecute()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow transition">Delete Record</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING TOAST NOTIFICATION POP-UP (REQ-ADM-7) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // -------------------------------------------------------------
+        // MODAL 1: CREATE / UPDATE RECORD
+        // -------------------------------------------------------------
+        function openCreateModal() {
+            document.getElementById('record-form').reset();
+            document.getElementById('form-record-id').value = '';
+            document.getElementById('modal-header-title').innerText = 'Create New Reference Record';
+            document.getElementById('modal-header-icon').className = 'fa-solid fa-plus';
+            
+            // Default select behavior
+            const typeSelect = document.getElementById('form-type');
+            typeSelect.value = activeCategoryFilter !== 'all' ? activeCategoryFilter : 'faculty';
+            
+            const freqFields = document.getElementById('stop-frequency-fields');
+            if (typeSelect.value === 'stop') {
+                freqFields.classList.remove('hidden');
+            } else {
+                freqFields.classList.add('hidden');
+            }
+
+            hideValidationError();
+            document.getElementById('record-modal').classList.remove('hidden');
+        }
+
+        function openEditModal(id) {
+            const item = refRecords.find(r => r.id === String(id));
+            if (!item) return;
+
+            document.getElementById('form-record-id').value = item.id;
+            document.getElementById('form-type').value = item.type;
+            document.getElementById('form-code').value = item.code;
+            document.getElementById('form-name').value = item.name;
+            document.getElementById('form-location').value = item.location;
+            document.getElementById('form-status').value = item.status;
+            document.getElementById('form-buses-per-hr').value = item.busesPerHr || 4;
+            document.getElementById('form-operating-hrs').value = item.operatingHrs || 14;
+
+            const freqFields = document.getElementById('stop-frequency-fields');
+            if (item.type === 'stop') {
+                freqFields.classList.remove('hidden');
+            } else {
+                freqFields.classList.add('hidden');
+            }
+
+            document.getElementById('modal-header-title').innerText = 'Update Reference Record';
+            document.getElementById('modal-header-icon').className = 'fa-solid fa-pen-to-square';
+            hideValidationError();
+            document.getElementById('record-modal').classList.remove('hidden');
+        }
+
+        function closeRecordModal() {
+            document.getElementById('record-modal').classList.add('hidden');
+        }
+
+        // -------------------------------------------------------------
+        // REQ-ADM-5: DELETE RECORD CONFIRMATION MODAL
+        // -------------------------------------------------------------
+        function openDeleteModal(id) {
+            const item = refRecords.find(r => r.id === String(id));
+            if (!item) return;
+            deleteTargetId = String(id);
+            document.getElementById('delete-entity-name').innerText = item.name;
+            document.getElementById('delete-confirm-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            document.getElementById('delete-confirm-modal').classList.add('hidden');
+        }
+
+        // -------------------------------------------------------------
+        // NAVIGATION & ROLE SWITCHING (FIXES switchMainTab ReferenceError)
+        // -------------------------------------------------------------
+        let currentRole = 'ADMIN';
+        let activeMainTab = 'insights';
+        let activeCategoryFilter = 'all';
+        let activeGateInsight = 'main';
+        let chartInstance = null;
+
+        // Initial Mock Reference Data
+        let refRecords = [
+            { id: '1', type: 'faculty', code: 'FSKM', name: 'Faculty of Computer & Mathematical Sciences', location: 'InforTech Complex', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
+            { id: '2', type: 'faculty', code: 'FSG', name: 'Faculty of Applied Sciences', location: 'Science Complex', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
+            { id: '3', type: 'faculty', code: 'FUU', name: 'Faculty of Law', location: 'Legal Studies Block', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
+            { id: '4', type: 'faculty', code: 'FAB', name: 'Faculty of Architecture, Planning & Surveying', location: 'Built Environment Hub', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
+            { id: '5', type: 'faculty', code: 'FSSR', name: 'Faculty of Art & Design', location: 'Creative Arts Square', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
+            { id: '6', type: 'gate', code: 'GATE-01', name: 'Main Gate (Seksyen 2)', location: 'Persiaran Dato\' Menteri Roundabout', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
+            { id: '7', type: 'gate', code: 'GATE-02', name: 'Back Gate (Seksyen 7)', location: 'Near UNISEL / Commercial Hub', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
+            { id: '8', type: 'gate', code: 'GATE-03', name: 'Hotel UiTM Gate (Pintu 3)', location: 'Seksyen 6 Access Road', status: 'Restricted', busesPerHr: 0, operatingHrs: 0 },
+            { id: '9', type: 'stop', code: 'STOP-SEC7', name: 'Seksyen 7 Commercial Stop', location: 'Commercial Hub ', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
+            { id: '10', type: 'stop', code: 'STOP-INTEC', name: 'INTEC College Stop', location: 'Section 17 Access', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
+            { id: '11', type: 'stop', code: 'STOP-FSKM', name: 'FSKM Shuttle Stop', location: 'FSKM / FSR / FKPM Hub', status: 'Active', busesPerHr: 0, operatingHrs: 0}
+        ];
+
+        let deleteTargetId = null;
+
+        window.onload = function() {
+            renderGateChart('main');
+            renderRefTable();
+            updateAggregatedMetrics();
+
+            // Listen to type changes in modal to toggle bus frequency input fields
+            const formType = document.getElementById('form-type');
+            if (formType) {
+                formType.addEventListener('change', function() {
+                    const freqFields = document.getElementById('stop-frequency-fields');
+                    if (this.value === 'stop') {
+                        freqFields.classList.remove('hidden');
+                    } else {
+                        freqFields.classList.add('hidden');
+                    }
+                });
+            }
+        };
+
+        function switchMainTab(tabName) {
+            activeMainTab = tabName;
+            const insightsSection = document.getElementById('section-mobility-insights');
+            const refDataSection = document.getElementById('section-refdata');
+            const btnInsights = document.getElementById('tab-nav-insights');
+            const btnRefData = document.getElementById('tab-nav-refdata');
+
+            if (!insightsSection || !refDataSection || !btnInsights || !btnRefData) return;
+
+            if (tabName === 'insights') {
+                insightsSection.classList.remove('hidden');
+                refDataSection.classList.add('hidden');
+                btnInsights.className = 'tab-btn-active flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2';
+                btnRefData.className = 'bg-slate-100 hover:bg-slate-200 text-slate-700 flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2';
+                renderGateChart(activeGateInsight);
+            } else {
+                insightsSection.classList.add('hidden');
+                refDataSection.classList.remove('hidden');
+                btnRefData.className = 'tab-btn-active flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2';
+                btnInsights.className = 'bg-slate-100 hover:bg-slate-200 text-slate-700 flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2';
+                renderRefTable();
+            }
+        }
+
+        function filterCategory(category) {
+            activeCategoryFilter = category;
+            ['all', 'faculty', 'gate', 'stop'].forEach(cat => {
+                const btn = document.getElementById(`cat-filter-${cat}`);
+                if (btn) {
+                    if (cat === category) {
+                        btn.className = 'bg-smartpurple-700 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs transition shadow';
+                    } else {
+                        btn.className = 'bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold px-3.5 py-1.5 rounded-xl text-xs transition';
+                    }
+                }
+            });
+            renderRefTable();
+        }
+
+        function toggleUserRole() {
+            if (currentRole === 'ADMIN') {
+                switchRole('STUDENT');
+            } else {
+                switchRole('ADMIN');
+            }
+        }
+
+        function switchRole(role) {
+            currentRole = role;
+            const restrictedCard = document.getElementById('access-restricted-card');
+            const adminMainWrapper = document.getElementById('admin-main-wrapper');
+            const roleLabel = document.getElementById('role-toggle-label');
+
+            if (role === 'STUDENT') {
+                roleLabel.innerText = 'Role: Student';
+                restrictedCard.classList.remove('hidden');
+                adminMainWrapper.classList.add('hidden');
+                triggerToast('Role Switched', 'Viewing as Student Passenger. Admin features locked (REQ-ADM-1).', 'amber');
+            } else {
+                roleLabel.innerText = 'Role: Admin';
+                restrictedCard.classList.add('hidden');
+                adminMainWrapper.classList.remove('hidden');
+                triggerToast('Role Switched', 'Returned to Administrator role.', 'purple');
+            }
+        }
+
+        function renderRefTable() {
+            const tbody = document.getElementById('ref-table-body');
+            const emptyView = document.getElementById('empty-table-view');
+            const countDisplay = document.getElementById('record-count-display');
+            const searchVal = (document.getElementById('ref-search-input')?.value || '').toLowerCase();
+
+            let filtered = refRecords.filter(item => {
+                const matchCategory = activeCategoryFilter === 'all' || item.type === activeCategoryFilter;
+                const matchSearch = item.code.toLowerCase().includes(searchVal) || 
+                                    item.name.toLowerCase().includes(searchVal) || 
+                                    item.location.toLowerCase().includes(searchVal);
+                return matchCategory && matchSearch;
+            });
+
+            countDisplay.innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyView.classList.remove('hidden');
+                return;
+            }
+
+            emptyView.classList.add('hidden');
+            tbody.innerHTML = filtered.map(item => {
+                let badgeColor = 'bg-purple-100 text-smartpurple-800 border-purple-200';
+                let iconClass = 'fa-building-columns';
+                if (item.type === 'gate') {
+                    badgeColor = 'bg-blue-100 text-blue-800 border-blue-200';
+                    iconClass = 'fa-torii-gate';
+                } else if (item.type === 'stop') {
+                    badgeColor = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                    iconClass = 'fa-bus';
+                }
+
+                const statusBadge = item.status === 'Active' 
+                    ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span>Active</span>'
+                    : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1"></span>Restricted</span>';
+
+                let nameAndInfo = `<strong class="text-slate-900 block">${escapeHtml(item.name)}</strong><span class="text-slate-500 text-[11px]">${escapeHtml(item.location)}</span>`;
+                if (item.type === 'stop') {
+                    const dailyTrips = (item.busesPerHr || 4) * (item.operatingHrs || 14);
+                    nameAndInfo = `<strong class="text-slate-900 block">${escapeHtml(item.name)}</strong><span class="text-slate-500 text-[11px]">📍 ${escapeHtml(item.location)}</span><br><span class="text-[10px] text-smartpurple-700 font-semibold"><i class="fa-solid fa-clock mr-1"></i>${item.busesPerHr || 4} buses/hr (~${dailyTrips} daily trips)</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-5">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase border ${badgeColor}">
+                                <i class="fa-solid ${iconClass} mr-1.5"></i>${item.type}
+                            </span>
+                        </td>
+                        <td class="py-3 px-5 font-mono font-bold text-slate-900">${escapeHtml(item.code)}</td>
+                        <td class="py-3 px-5">
+                            ${nameAndInfo}
+                        </td>
+                        <td class="py-3 px-5">${statusBadge}</td>
+                        <td class="py-3 px-5 text-right space-x-1">
+                            <button onclick="openEditModal('${item.id}')" class="p-1.5 bg-slate-100 hover:bg-smartpurple-100 hover:text-smartpurple-700 text-slate-600 rounded-lg transition" title="Edit Record">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                            <button onclick="openDeleteModal('${item.id}')" class="p-1.5 bg-slate-100 hover:bg-red-100 hover:text-red-600 text-slate-600 rounded-lg transition" title="Delete Record">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateAggregatedMetrics() {
+            // Recalculate dynamic totals if needed
+        }
+
+        // -------------------------------------------------------------
+        // REQ-ADM-6: VALIDATION ENGINE (Required Fields & Unique Check)
+        // REQ-ADM-7: CONFIRMATION TOAST
+        // REQ-ADM-8: LIVE BROADCAST STATUS SYNC
+        // -------------------------------------------------------------
+        function saveRecordForm(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('form-record-id').value;
+            const type = document.getElementById('form-type').value;
+            const code = document.getElementById('form-code').value.trim().toUpperCase();
+            const name = document.getElementById('form-name').value.trim();
+            const location = document.getElementById('form-location').value.trim();
+            const status = document.getElementById('form-status').value;
+            const busesPerHr = parseInt(document.getElementById('form-buses-per-hr').value) || (type === 'stop' ? 4 : 0);
+            const operatingHrs = parseInt(document.getElementById('form-operating-hrs').value) || (type === 'stop' ? 14 : 0);
+
+            // --- REQ-ADM-6 VALIDATION RULES ---
+            const errors = [];
+
+            if (!code) errors.push("Entity Code is required.");
+            if (!name) errors.push("Entity Name is required.");
+            if (!location) errors.push("Campus Location is required.");
+
+            // Enforce Unique Code Check
+            const duplicateCode = refRecords.find(r => r.code === code && r.id !== String(id));
+            if (duplicateCode) {
+                errors.push(`Code "${code}" is already assigned to "${duplicateCode.name}". Entity codes must be unique.`);
+            }
+
+            // Enforce Unique Name Check
+            const duplicateName = refRecords.find(r => r.name.toLowerCase() === name.toLowerCase() && r.id !== String(id));
+            if (duplicateName) {
+                errors.push(`Name "${name}" already exists in the system reference database.`);
+            }
+
+            if (errors.length > 0) {
+                showValidationError(errors);
+                return;
+            }
+
+            // Save Data
+            if (id) {
+                // Update (REQ-ADM-4)
+                const index = refRecords.findIndex(r => r.id === String(id));
+                if (index !== -1) {
+                    refRecords[index] = { id: String(id), type, code, name, location, status, busesPerHr, operatingHrs };
+                    triggerToast('Record Updated (REQ-ADM-7)', `Reference entity "${name}" updated successfully.`, 'purple');
+                    triggerBroadcastSync(`Reference entry ${code} updated.`);
+                }
+            } else {
+                // Create (REQ-ADM-3)
+                const newId = Date.now().toString();
+                refRecords.push({ id: newId, type, code, name, location, status, busesPerHr, operatingHrs });
+                triggerToast('Record Created (REQ-ADM-7)', `New ${type} "${name}" added to reference database.`, 'purple');
+                triggerBroadcastSync(`New reference entry ${code} stored.`);
+            }
+
+            closeRecordModal();
+            renderRefTable();
+            updateAggregatedMetrics();
+        }
+
+        function showValidationError(errors) {
+            const banner = document.getElementById('validation-error-banner');
+            const list = document.getElementById('validation-error-list');
+            list.innerHTML = '';
+            errors.forEach(err => {
+                const li = document.createElement('li');
+                li.innerText = err;
+                list.appendChild(li);
+            });
+            banner.classList.remove('hidden');
+        }
+
+        function hideValidationError() {
+            const banner = document.getElementById('validation-error-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // -------------------------------------------------------------
+        // REQ-ADM-7 & REQ-ADM-8: TOAST NOTIFICATIONS & BROADCAST STATUS
+        // -------------------------------------------------------------
+        function triggerToast(title, message, theme = 'purple') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const colorClasses = theme === 'amber' 
+                ? 'bg-amber-900 border-amber-700 text-amber-100' 
+                : 'bg-smartpurple-900 border-smartpurple-700 text-purple-100';
+
+            toast.className = `p-4 rounded-xl border shadow-2xl ${colorClasses} max-w-xs sm:max-w-sm transform transition-all duration-300 translate-y-2 opacity-0 flex items-start space-x-3 pointer-events-auto`;
+            toast.innerHTML = `
+                <div class="mt-0.5 text-amber-400">
+                    <i class="fa-solid fa-circle-check text-base"></i>
+                </div>
+                <div class="flex-1">
+                    <h5 class="font-bold text-xs">${escapeHtml(title)}</h5>
+                    <p class="text-[11px] opacity-90 mt-0.5 leading-snug">${escapeHtml(message)}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-xs opacity-60 hover:opacity-100">&times;</button>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function triggerBroadcastSync(detailText) {
+            const statusText = document.getElementById('broadcast-status-text');
+            const banner = document.getElementById('broadcast-banner');
+            if (statusText && banner) {
+                statusText.innerHTML = `Broadcast Status: <strong class="text-amber-300">Broadcasting Change...</strong> — ${escapeHtml(detailText)}`;
+                banner.classList.add('ring-2', 'ring-amber-400');
+                
+                setTimeout(() => {
+                    statusText.innerHTML = `Broadcast Status: <strong>Synced</strong> — Admin reference data changes take effect for all campus users on their next request.`;
+                    banner.classList.remove('ring-2', 'ring-amber-400');
+                }, 2500);
+            }
+        }
+
+        // -------------------------------------------------------------
+        // REQ-ADM-9: GATE CONGESTION CHART GENERATOR
+        // -------------------------------------------------------------
+        const gateChartData = {
+            main: {
+                title: "Main Gate (Seksyen 2 Roundabout) — Hourly Congestion Index",
+                peakBadge: "Peak: 07:30 - 08:30 AM",
+                advice: "Main Gate experiences heavy vehicle queuing from Persiaran Dato' Menteri roundabout during morning lectures (07:30 AM - 08:30 AM). Consider using the Back Gate via Seksyen 7 if coming from off-campus housing.",
+                values: [3, 9, 8, 5, 4, 3, 4, 6, 8, 9, 5, 3, 2]
+            },
+            back: {
+                title: "Back Gate (Seksyen 7 UNISEL Hub) — Hourly Congestion Index",
+                peakBadge: "Peak: 08:00 - 09:00 AM",
+                advice: "Back Gate handles dense commercial and student apartment shuttle traffic. Moderate congestion is observed between 08:00 AM and 09:00 AM.",
+                values: [2, 6, 9, 4, 3, 2, 3, 5, 7, 8, 4, 2, 1]
+            },
+            hotel: {
+                title: "Hotel UiTM Gate (Pintu 3 Seksyen 6) — Hourly Congestion Index",
+                peakBadge: "Restricted Access Peak: 05:00 - 06:00 PM",
+                advice: "Hotel UiTM Gate has restricted operating hours. Traffic spikes during evening staff exit hours (05:00 PM - 06:00 PM).",
+                values: [1, 2, 4, 3, 2, 2, 2, 4, 5, 6, 8, 3, 1]
+            }
+        };
+
+        function selectGateInsight(gateKey) {
+            activeGateInsight = gateKey;
+            ['main', 'back', 'hotel'].forEach(k => {
+                const btn = document.getElementById(`gate-card-${k}`);
+                if (k === gateKey) {
+                    btn.className = 'gate-card-selected text-left p-4 rounded-xl border border-slate-200 transition hover:shadow-md flex flex-col justify-between';
+                } else {
+                    btn.className = 'bg-white text-left p-4 rounded-xl border border-slate-200 transition hover:shadow-md flex flex-col justify-between';
+                }
+            });
+            renderGateChart(gateKey);
+        }
+
+        function renderGateChart(gateKey) {
+            const dataConfig = gateChartData[gateKey] || gateChartData.main;
+
+            document.getElementById('chart-gate-title').innerText = dataConfig.title;
+            document.getElementById('chart-peak-badge').innerHTML = `<i class="fa-regular fa-clock mr-1"></i><span>${dataConfig.peakBadge}</span>`;
+            document.getElementById('chart-advice-text').innerText = dataConfig.advice;
+
+            const labels = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+            
+            // Map values to Tailwind hex palette (Green: 0-3, Orange: 4-6, Red: 7-10)
+            const barColors = dataConfig.values.map(val => {
+                if (val >= 7) return '#ef4444'; // Red
+                if (val >= 4) return '#f59e0b'; // Amber / Orange
+                return '#10b981'; // Green
+            });
+
+            const ctx = document.getElementById('gateCongestionChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataConfig.values,
+                        backgroundColor: barColors,
+                        borderRadius: 6,
+                        borderSkipped: false,
+                        barThickness: 24
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Congestion Level: ${context.parsed.y} / 10`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 10,
+                            ticks: { stepSize: 2 },
+                            grid: { color: 'rgba(226, 232, 240, 0.6)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

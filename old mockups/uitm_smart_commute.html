@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UiTM Shah Alam Smart Commute</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS & JS for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Chart.js for Congestion Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        #map {
+            width: 100%;
+            height: 100vh;
+            z-index: 0;
+        }
+        .leaflet-container {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for panels */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 h-screen w-screen overflow-hidden flex flex-col relative">
+
+    <!-- Top Dark Blue Header Banner (Matches Canva Mockup) -->
+    <header class="bg-[#1b2559] text-white px-4 md:px-6 py-3 flex justify-between items-center z-20 shadow-md border-b border-indigo-900 shrink-0">
+        <div class="flex items-center space-x-3">
+            <div class="bg-white/10 p-2 rounded-lg flex items-center justify-center">
+                <i class="fa-solid fa-bus-simple text-amber-400 text-lg me-1.5"></i>
+                <span class="font-bold text-lg tracking-wide text-white">SmartCommute</span>
+                <span class="text-xs bg-amber-400 text-slate-900 font-extrabold px-1.5 py-0.5 rounded ml-2 hidden sm:inline-block">UiTM Shah Alam</span>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3 text-xs md:text-sm">
+            <!-- Header Congestion Chart Toggle Button -->
+            <button onclick="toggleCongestionModal()" 
+                    class="flex items-center space-x-1.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-xl transition duration-150 shadow-sm">
+                <i class="fa-solid fa-chart-column text-slate-950"></i>
+                <span>Congestion Chart</span>
+            </button>
+
+            <!-- Buffer Settings Badge -->
+            <div class="hidden md:flex items-center space-x-2 bg-indigo-950/60 px-3 py-1.5 rounded-xl border border-indigo-700/50">
+                <i class="fa-solid fa-gear text-amber-400"></i>
+                <span>Buffer: <strong class="text-amber-300" id="current-buffer-display">10 mins</strong></span>
+            </div>
+
+            <!-- Student Profile Avatar -->
+            <div class="flex items-center space-x-2">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=UiTMStudent" alt="User Avatar" class="w-8 h-8 rounded-full bg-indigo-200 border-2 border-amber-400">
+                <span class="hidden lg:inline text-slate-200 font-medium">Ahmad (Student)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Map & Main Content Overlay Stack -->
+    <div class="relative flex-1 w-full h-full">
+        <!-- Interactive Map Element -->
+        <div id="map"></div>
+
+        <!-- Top Floating Prompt Box (LLM Translator Input) -->
+        <div class="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 w-11/12 max-w-xl">
+            <div class="bg-white/95 backdrop-blur-md p-2.5 rounded-full shadow-lg border border-slate-200 flex items-center space-x-3 transition-all duration-200 focus-within:ring-2 focus-within:ring-indigo-500">
+                <div class="relative">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=UiTMStudent" alt="User Avatar" class="w-10 h-10 rounded-full bg-slate-200 border-2 border-indigo-600 shrink-0">
+                    <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
+                </div>
+                <div class="flex-1 relative">
+                    <input type="text" id="ai-prompt-input" value="I want to go to FSKM" 
+                           class="w-full bg-transparent text-slate-800 font-medium placeholder-slate-400 focus:outline-none text-sm md:text-base pr-8"
+                           placeholder="Search or explain to SmartCommute...">
+                </div>
+                <button id="search-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2.5 rounded-full w-10 h-10 flex items-center justify-center shadow transition shrink-0">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </button>
+            </div>
+            <!-- Dynamic AI Translation Badge -->
+            <div class="mt-2 text-center">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-amber-300 backdrop-blur-md shadow-sm border border-slate-700/50">
+                    <i class="fa-solid fa-brain text-amber-400"></i> AI Parsed Target: <strong class="text-white">FSKM (Faculty of Computer & Mathematical Sciences)</strong>
+                </span>
+            </div>
+        </div>
+
+        <!-- Right Side / Floating Timing & Transport Mode Card Overlay -->
+        <div class="absolute top-24 right-4 md:right-6 z-10 w-calc md:w-96 max-h-[calc(100vh-210px)] flex flex-col">
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col">
+                
+                <!-- Timing Header & Mode Switcher -->
+                <div class="p-4 bg-slate-50 border-b border-slate-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Commute Strategy</span>
+                        <!-- Buffer Settings Badge -->
+                        <span class="inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 font-semibold px-2 py-0.5 rounded border border-indigo-200" title="Buffer pre-set in your profile settings">
+                            <i class="fa-solid fa-clock-rotate-left"></i> +<span id="buffer-val">10</span>m Buffer Active
+                        </span>
+                    </div>
+
+                    <!-- Depart Now vs Arrive By Toggle Buttons -->
+                    <div class="grid grid-cols-2 gap-1 bg-slate-200 p-1 rounded-xl">
+                        <button id="btn-mode-depart" onclick="setTimingMode('depart')" 
+                                class="py-2 px-3 text-xs font-bold rounded-lg transition-all duration-150 bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-paper-plane"></i> Depart Now
+                        </button>
+                        <button id="btn-mode-arrive" onclick="setTimingMode('arrive')" 
+                                class="py-2 px-3 text-xs font-bold rounded-lg transition-all duration-150 text-slate-700 hover:bg-slate-300 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-bullseye"></i> Arrive By
+                        </button>
+                    </div>
+
+                    <!-- Arrive By Time Picker (Conditional display) -->
+                    <div id="arrive-time-container" class="mt-3 hidden bg-indigo-50/80 p-2.5 rounded-xl border border-indigo-100">
+                        <div class="flex items-center justify-between">
+                            <label for="target-time-input" class="text-xs font-semibold text-indigo-900">Target Class Arrival Time:</label>
+                            <input type="time" id="target-time-input" value="08:15" 
+                                   onchange="recalculateTimings()" 
+                                   class="bg-white border border-indigo-200 rounded-lg px-2 py-1 text-xs font-bold text-indigo-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Congestion & Status Warning Banner -->
+                <div onclick="toggleCongestionModal()" class="bg-amber-50 hover:bg-amber-100 border-b border-amber-200 px-4 py-2 flex items-center justify-between text-xs text-amber-800 cursor-pointer transition">
+                    <span class="font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 animate-pulse"></i> Peak Hour Traffic Active (07:45 AM)
+                    </span>
+                    <span class="text-[11px] font-bold text-indigo-700 underline flex items-center gap-1">
+                        View Gates Chart <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </div>
+
+                <!-- Transport Modes Container -->
+                <div class="p-3 space-y-3 overflow-y-auto custom-scrollbar flex-1 max-h-[380px]" id="transport-options-list">
+                    
+                    <!-- Transport Option 1: Motorcycle -->
+                    <div id="card-moto" onclick="selectTransportMode('moto')" 
+                         class="transport-card p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/40 hover:border-indigo-600 transition cursor-pointer relative shadow-sm">
+                        <div class="flex justify-between items-start mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-base">
+                                    <i class="fa-solid fa-motorcycle"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Motorcycle</h4>
+                                    <span class="text-[11px] text-emerald-600 font-semibold bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">Fastest Route</span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-1 rounded-md">10 Min Travel</span>
+                        </div>
+                        
+                        <div class="mt-2 pt-2 border-t border-slate-200/60 grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-white p-2 rounded-lg border border-slate-100">
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase block" id="lbl-leave-moto">LEAVE NOW AT</span>
+                                <strong class="text-indigo-900 text-sm font-extrabold" id="val-leave-moto">07:45 AM</strong>
+                            </div>
+                            <div class="bg-white p-2 rounded-lg border border-slate-100">
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase block" id="lbl-arrive-moto">EST. ARRIVAL</span>
+                                <strong class="text-slate-800 text-sm font-extrabold" id="val-arrive-moto">08:05 AM</strong>
+                            </div>
+                        </div>
+                        <div class="mt-1.5 text-[10px] text-slate-500 flex items-center justify-between">
+                            <span>Base: 10m | Safety Buffer: +10m | Cost : RM0.5</span>
+                            <i class="fa-solid fa-circle-check text-indigo-600 text-sm select-icon"></i>
+                        </div>
+                    </div>
+
+                    <!-- Transport Option 2: Car -->
+                    <div id="card-car" onclick="selectTransportMode('car')" 
+                         class="transport-card p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition cursor-pointer relative shadow-sm">
+                        <div class="flex justify-between items-start mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-base">
+                                    <i class="fa-solid fa-car"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Car</h4>
+                                    <span class="text-[11px] text-amber-600 font-semibold bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">Peak Congestion</span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-1 rounded-md">25 Min Travel</span>
+                        </div>
+                        
+                        <div class="mt-2 pt-2 border-t border-slate-200/60 grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase block" id="lbl-leave-car">LEAVE NOW AT</span>
+                                <strong class="text-indigo-900 text-sm font-extrabold" id="val-leave-car">07:45 AM</strong>
+                            </div>
+                            <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase block" id="lbl-arrive-car">EST. ARRIVAL</span>
+                                <strong class="text-slate-800 text-sm font-extrabold" id="val-arrive-car">08:20 AM</strong>
+                            </div>
+                        </div>
+                        <div class="mt-1.5 text-[10px] text-slate-500 flex items-center justify-between">
+                            <span>Base: 25m | Parking & Buffer: +10m | Cost : RM4-6</span>
+                            <i class="fa-solid fa-circle-check text-slate-300 text-sm select-icon hidden"></i>
+                        </div>
+                    </div>
+
+                    <!-- Transport Option 3: UiTM Bus -->
+                    <div id="card-bus" onclick="selectTransportMode('bus')" 
+                         class="transport-card p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition cursor-pointer relative shadow-sm">
+                        <div class="flex justify-between items-start mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-base">
+                                    <i class="fa-solid fa-bus"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">UiTM Shuttle Bus</h4>
+                                    <span class="text-[11px] text-purple-600 font-semibold bg-purple-50 px-1.5 py-0.2 rounded border border-purple-200">Cheapest Route
+                                    
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-1 rounded-md">40 Min Travel</span>
+                        </div>
+                        
+                        <div class="mt-2 pt-2 border-t border-slate-200/60 grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase block" id="lbl-leave-bus">LEAVE NOW AT</span>
+                                <strong class="text-indigo-900 text-sm font-extrabold" id="val-leave-bus">07:45 AM</strong>
+                            </div>
+                            <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase block" id="lbl-arrive-bus">EST. ARRIVAL</span>
+                                <strong class="text-slate-800 text-sm font-extrabold" id="val-arrive-bus">08:35 AM</strong>
+                            </div>
+                        </div>
+                        <div class="mt-1.5 text-[10px] text-slate-500 flex items-center justify-between">
+                            <span>Base: 40m | Bus Stop Wait Buffer: +10m | Cost : Free </span>
+                            <i class="fa-solid fa-circle-check text-slate-300 text-sm select-icon hidden"></i>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Bottom Sticky Summary Bar -->
+        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10 w-11/12 max-w-4xl">
+            <div class="bg-[#fef9ee]/95 backdrop-blur-md px-4 py-3 rounded-2xl shadow-xl border border-amber-200/80 flex flex-wrap items-center justify-between gap-3 text-slate-800">
+                
+                <!-- Pill item 1: Location -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-800">
+                        <i class="fa-solid fa-building-user"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Origin Type</span>
+                        <span class="font-bold text-xs md:text-sm text-slate-800">Location : <strong class="text-indigo-900">High Rise</strong></span>
+                    </div>
+                </div>
+
+                <div class="h-8 w-px bg-slate-300 hidden sm:block"></div>
+
+                <!-- Pill item 2: Congestion (CLICKABLE to launch Congestion Chart Modal) -->
+                <div onclick="toggleCongestionModal()" title="Click to view gate congestion analytics" 
+                     class="flex items-center space-x-2 cursor-pointer hover:bg-amber-100/70 p-1 rounded-xl transition group">
+                    <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center text-red-600 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-traffic-light"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Traffic Status</span>
+                        <span class="font-bold text-xs md:text-sm text-slate-800 flex items-center gap-1">
+                            Congestion : <strong class="text-red-600">Peak</strong>
+                            <i class="fa-solid fa-chart-column text-indigo-600 text-xs ml-1 group-hover:translate-x-0.5 transition"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="h-8 w-px bg-slate-300 hidden sm:block"></div>
+
+                <!-- Pill item 3: Faculty -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-700">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Destination</span>
+                        <span class="font-bold text-xs md:text-sm text-slate-800">Faculty : <strong class="text-indigo-900" id="sticky-faculty">FSKM</strong></span>
+                    </div>
+                </div>
+
+                <!-- Highlight Box: Quick ETA -->
+                <div class="bg-amber-200/80 px-4 py-2 rounded-xl border border-amber-300 flex items-center space-x-2 ml-auto">
+                    <i class="fa-solid fa-clock text-amber-900 text-base"></i>
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-amber-900/70 block">Selected Mode ETA</span>
+                        <span class="font-black text-sm md:text-base text-slate-900" id="sticky-eta-display">ETA To Faculty : 20 min</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- CONGESTION CHART MODAL / SLIDE-OVER DRAWER -->
+    <div id="congestion-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            
+            <!-- Modal Header -->
+            <div class="bg-[#1b2559] text-white px-6 py-4 flex justify-between items-center border-b border-indigo-900">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-torii-gate text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base md:text-lg text-white">UiTM Shah Alam Gate Congestion Chart</h3>
+                        <p class="text-xs text-slate-300">Real-Time & Historical Traffic Density Across Campus Gates</p>
+                    </div>
+                </div>
+                <button onclick="toggleCongestionModal()" class="w-8 h-8 rounded-full bg-indigo-950/80 hover:bg-indigo-900 text-slate-300 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="p-6 overflow-y-auto custom-scrollbar space-y-5 bg-slate-50">
+                
+                <!-- 3 UiTM Gates Selection Bar -->
+                <div>
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Select Campus Access Gate:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        
+                        <!-- Gate 1: Main Gate (Seksyen 2 Roundabout) -->
+                        <button onclick="updateCongestionZone('main_gate')" id="btn-zone-main_gate" 
+                                class="p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 font-bold text-xs flex flex-col items-start gap-1 transition shadow-sm">
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-indigo-600"></i> Main Gate (Seksyen 2)</span>
+                            <span class="text-[10px] font-normal text-slate-500">Persiaran Dato' Menteri Roundabout</span>
+                            <span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-semibold mt-0.5">Open 24/7</span>
+                        </button>
+
+                        <!-- Gate 2: Back Gate (Seksyen 7 / UNISEL) -->
+                        <button onclick="updateCongestionZone('back_gate')" id="btn-zone-back_gate" 
+                                class="p-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs flex flex-col items-start gap-1 transition hover:border-indigo-300">
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-right-to-bracket text-blue-600"></i> Back Gate (Seksyen 7)</span>
+                            <span class="text-[10px] font-normal text-slate-500">Near UNISEL / Commercial Hub</span>
+                            <span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-semibold mt-0.5">Open 24/7</span>
+                        </button>
+
+                        <!-- Gate 3: Hotel UiTM Gate (Seksyen 6 / Pintu 3) -->
+                        <button onclick="updateCongestionZone('hotel_gate')" id="btn-zone-hotel_gate" 
+                                class="p-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs flex flex-col items-start gap-1 transition hover:border-indigo-300">
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-hotel text-amber-600"></i> Hotel UiTM Gate (Pintu 3)</span>
+                            <span class="text-[10px] font-normal text-slate-500">Seksyen 6 Access Road</span>
+                            <span class="text-[9px] bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-semibold mt-0.5">Restricted Hours ⚠️</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Restricted Hours Alert Banner (For Hotel UiTM Gate) -->
+                <div id="gate-hours-banner" class="hidden bg-amber-50 border border-amber-300 p-3 rounded-xl flex items-center justify-between text-xs text-amber-900">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-clock text-amber-600 text-sm"></i>
+                        <div>
+                            <strong>Pintu 3 Operating Schedule:</strong> Open Mon–Fri during peak hours: <strong>06:30 AM – 09:00 AM</strong> & <strong>04:30 PM – 07:00 PM</strong>.
+                        </div>
+                    </div>
+                    <span class="bg-amber-200 text-amber-950 font-extrabold px-2 py-0.5 rounded text-[10px]">CLOSED NOW</span>
+                </div>
+
+                <!-- Main Chart Container -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-800" id="chart-title">Main Gate (Seksyen 2 Roundabout) — Hourly Congestion Index</h4>
+                            <p class="text-xs text-slate-500">Scale of 1 (Smooth) to 10 (Severe Queue)</p>
+                        </div>
+                        <span id="chart-peak-badge" class="text-xs font-semibold bg-red-50 text-red-700 px-2.5 py-1 rounded-lg border border-red-200 flex items-center gap-1">
+                            <i class="fa-solid fa-fire text-red-500"></i> Peak: 07:30 - 08:30 AM
+                        </span>
+                    </div>
+
+                    <!-- Canvas element for Chart.js -->
+                    <div class="relative h-56 w-full">
+                        <canvas id="congestionChartCanvas"></canvas>
+                    </div>
+
+                    <!-- Chart Legend -->
+                    <div class="flex justify-center items-center space-x-6 text-xs pt-2 border-t border-slate-100">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span class="text-slate-600">Low (0 - 3)</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                            <span class="text-slate-600">Moderate (4 - 6)</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                            <span class="text-slate-600">Peak Rush (7 - 10)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Smart Recommendation & Insight Card -->
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-start space-x-3 text-xs text-indigo-950 shadow-sm">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-200 text-indigo-900 flex items-center justify-center shrink-0 font-bold">
+                        <i class="fa-solid fa-lightbulb text-base"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <strong class="font-bold block text-slate-900">Smart Commute Advice for this Gate:</strong>
+                        <p id="zone-advice-text" class="text-slate-700 leading-relaxed">
+                            Main Gate experiences heavy queueing from Persiaran Dato' Menteri roundabout during morning lectures (07:30 AM – 08:30 AM). Consider using the Back Gate via Seksyen 7 if coming from off-campus housing.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-slate-100 px-6 py-3 border-t border-slate-200 flex justify-end">
+                <button onclick="toggleCongestionModal()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition shadow">
+                    Close Chart
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Application State & Interactive Logic -->
+    <script>
+        // Global State Configuration
+        const appState = {
+            timingMode: 'depart', // 'depart' or 'arrive'
+            targetArrivalTime: '08:15',
+            safetyBuffer: 10,
+            selectedMode: 'moto',
+            currentZone: 'main_gate',
+            modes: {
+                moto: { name: 'Motorcycle', baseTravel: 10 },
+                car: { name: 'Car', baseTravel: 25 },
+                bus: { name: 'UiTM Bus', baseTravel: 40 }
+            }
+        };
+
+        // Zone Mock Dataset for 3 UiTM Shah Alam Gates
+        const gateData = {
+            main_gate: {
+                title: "Main Gate (Seksyen 2 Roundabout) — Hourly Congestion Index",
+                data: [3, 9, 8, 5, 4, 3, 4, 6, 8, 9, 5, 3, 2],
+                peakBadge: "<i class='fa-solid fa-fire text-red-500'></i> Peak: 07:30 - 08:30 AM",
+                showBanner: false,
+                advice: "Main Gate experiences heavy vehicle queuing from Persiaran Dato' Menteri roundabout during morning lectures (07:30 AM – 08:30 AM). Consider using the Back Gate via Seksyen 7 if coming from off-campus housing."
+            },
+            back_gate: {
+                title: "Back Gate (Seksyen 7 / UNISEL Access) — Hourly Congestion Index",
+                data: [4, 8, 9, 7, 5, 4, 5, 7, 8, 7, 4, 3, 2],
+                peakBadge: "<i class='fa-solid fa-fire text-red-500'></i> Peak: 07:45 - 08:45 AM",
+                showBanner: false,
+                advice: "This gate serves high volume of student motorcycles and cars coming from Seksyen 7 (Kristal/Plumbum/Suria). Traffic spikes sharply at 07:50 AM."
+            },
+            hotel_gate: {
+                title: "Hotel UiTM Gate (Seksyen 6 / Pintu 3) — Hourly Congestion Index",
+                data: [0, 8, 0, 0, 0, 0, 0, 0, 0, 7, 6, 0, 0],
+                peakBadge: "<i class='fa-solid fa-clock text-amber-500'></i> Open: 06:30-09:00 & 16:30-19:00",
+                showBanner: true,
+                advice: "Pintu 3 operates on a restricted schedule (06:30 AM – 09:00 AM & 04:30 PM – 07:00 PM weekdays). It is currently <strong>CLOSED</strong> outside these windows. Plan route via Main Gate or Back Gate instead."
+            }
+        };
+
+        let chartInstance = null;
+
+        function initCongestionChart() {
+            const ctx = document.getElementById('congestionChartCanvas').getContext('2d');
+            const hoursLabels = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+            const currentData = gateData[appState.currentZone].data;
+
+            const backgroundColors = currentData.map(val => {
+                if (val >= 7) return '#ef4444'; // Red (Peak)
+                if (val >= 4) return '#f59e0b'; // Amber (Moderate)
+                if (val > 0) return '#10b981'; // Green (Low)
+                return '#cbd5e1'; // Gray (Closed)
+            });
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: hoursLabels,
+                    datasets: [{
+                        label: 'Congestion Level (1-10)',
+                        data: currentData,
+                        backgroundColor: backgroundColors,
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.raw;
+                                    if(val === 0) return "Gate Closed";
+                                    let status = "Low Traffic";
+                                    if(val >= 7) status = "Severe Peak Queue";
+                                    else if(val >= 4) status = "Moderate Queue";
+                                    return `Level ${val}/10 (${status})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            ticks: { stepSize: 2 }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCongestionZone(zoneKey) {
+            appState.currentZone = zoneKey;
+            
+            ['main_gate', 'back_gate', 'hotel_gate'].forEach(key => {
+                const btn = document.getElementById(`btn-zone-${key}`);
+                if (key === zoneKey) {
+                    btn.className = "p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 font-bold text-xs flex flex-col items-start gap-1 transition shadow-sm";
+                } else {
+                    btn.className = "p-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs flex flex-col items-start gap-1 transition hover:border-indigo-300";
+                }
+            });
+
+            const gate = gateData[zoneKey];
+            document.getElementById('chart-title').innerText = gate.title;
+            document.getElementById('chart-peak-badge').innerHTML = gate.peakBadge;
+            document.getElementById('zone-advice-text').innerHTML = gate.advice;
+
+            const banner = document.getElementById('gate-hours-banner');
+            if (gate.showBanner) {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            if (chartInstance) {
+                chartInstance.data.datasets[0].data = gate.data;
+                chartInstance.data.datasets[0].backgroundColor = gate.data.map(val => {
+                    if (val >= 7) return '#ef4444';
+                    if (val >= 4) return '#f59e0b';
+                    if (val > 0) return '#10b981';
+                    return '#cbd5e1';
+                });
+                chartInstance.update();
+            }
+        }
+
+        function toggleCongestionModal() {
+            const modal = document.getElementById('congestion-modal');
+            if (modal.classList.contains('opacity-0')) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                modal.classList.add('opacity-100');
+                if (!chartInstance) {
+                    setTimeout(initCongestionChart, 150);
+                }
+            } else {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                modal.classList.remove('opacity-100');
+            }
+        }
+
+        // Initialize Map
+        let map;
+        function initMap() {
+            const highRiseOrigin = [3.0725, 101.4985];
+            const fskmDestination = [3.0690, 101.5035];
+
+            map = L.map('map', { zoomControl: false }).setView([3.0710, 101.5010], 15);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            L.control.zoom({ position: 'topleft' }).addTo(map);
+
+            const originIcon = L.divIcon({
+                className: 'custom-map-marker',
+                html: `<div class="w-8 h-8 bg-emerald-500 border-2 border-white rounded-full flex items-center justify-center text-white shadow-lg animate-bounce">
+                        <i class="fa-solid fa-house-user text-xs"></i>
+                       </div>`,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16]
+            });
+
+            const destIcon = L.divIcon({
+                className: 'custom-map-marker',
+                html: `<div class="w-9 h-9 bg-indigo-900 border-2 border-amber-400 rounded-full flex items-center justify-center text-amber-400 shadow-xl">
+                        <i class="fa-solid fa-graduation-cap text-sm"></i>
+                       </div>`,
+                iconSize: [36, 36],
+                iconAnchor: [18, 18]
+            });
+
+            L.marker(highRiseOrigin, { icon: originIcon }).addTo(map)
+                .bindPopup("<b>Origin:</b> High Rise Residences (Seksyen 7)")
+                .openPopup();
+
+            L.marker(fskmDestination, { icon: destIcon }).addTo(map)
+                .bindPopup("<b>Destination:</b> FSKM (Faculty of Computer & Mathematical Sciences)");
+
+            const routeWaypoints = [
+                highRiseOrigin,
+                [3.0740, 101.4965],
+                [3.0700, 101.4940],
+                [3.0665, 101.4950],
+                [3.0655, 101.5000],
+                [3.0675, 101.5020],
+                fskmDestination
+            ];
+
+            L.polyline(routeWaypoints, {
+                color: '#1b2559',
+                weight: 5,
+                opacity: 0.85,
+                dashArray: '2, 8',
+                lineJoin: 'round'
+            }).addTo(map);
+        }
+
+        function setTimingMode(mode) {
+            appState.timingMode = mode;
+            const btnDepart = document.getElementById('btn-mode-depart');
+            const btnArrive = document.getElementById('btn-mode-arrive');
+            const arriveContainer = document.getElementById('arrive-time-container');
+
+            if (mode === 'depart') {
+                btnDepart.className = "py-2 px-3 text-xs font-bold rounded-lg transition-all duration-150 bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5";
+                btnArrive.className = "py-2 px-3 text-xs font-bold rounded-lg transition-all duration-150 text-slate-700 hover:bg-slate-300 flex items-center justify-center gap-1.5";
+                arriveContainer.classList.add('hidden');
+            } else {
+                btnArrive.className = "py-2 px-3 text-xs font-bold rounded-lg transition-all duration-150 bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5";
+                btnDepart.className = "py-2 px-3 text-xs font-bold rounded-lg transition-all duration-150 text-slate-700 hover:bg-slate-300 flex items-center justify-center gap-1.5";
+                arriveContainer.classList.remove('hidden');
+            }
+
+            recalculateTimings();
+        }
+
+        function formatTime(dateObj) {
+            let hours = dateObj.getHours();
+            let minutes = dateObj.getMinutes();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            return (hours < 10 ? '0' + hours : hours) + ':' + minutes + ' ' + ampm;
+        }
+
+        function recalculateTimings() {
+            const now = new Date();
+            now.setHours(7, 45, 0, 0); // Preserved 7:45 AM peak rush baseline clock
+
+            const buffer = appState.safetyBuffer;
+
+            Object.keys(appState.modes).forEach(modeKey => {
+                const modeData = appState.modes[modeKey];
+                const totalDuration = modeData.baseTravel + buffer;
+
+                let leaveTimeStr = "";
+                let arriveTimeStr = "";
+
+                if (appState.timingMode === 'depart') {
+                    document.getElementById(`lbl-leave-${modeKey}`).innerText = "LEAVE NOW AT";
+                    document.getElementById(`lbl-arrive-${modeKey}`).innerText = "EST. ARRIVAL";
+
+                    const leaveDate = new Date(now.getTime());
+                    const arriveDate = new Date(now.getTime() + totalDuration * 60000);
+
+                    leaveTimeStr = formatTime(leaveDate);
+                    arriveTimeStr = formatTime(arriveDate);
+
+                } else {
+                    document.getElementById(`lbl-leave-${modeKey}`).innerText = "RECOMMENDED LEAVE";
+                    document.getElementById(`lbl-arrive-${modeKey}`).innerText = "TARGET CLASS";
+
+                    const targetVal = document.getElementById('target-time-input').value || "08:15";
+                    const [tHours, tMins] = targetVal.split(':').map(Number);
+
+                    const targetDate = new Date();
+                    targetDate.setHours(tHours, tMins, 0, 0);
+
+                    const requiredLeaveDate = new Date(targetDate.getTime() - totalDuration * 60000);
+
+                    leaveTimeStr = formatTime(requiredLeaveDate);
+                    arriveTimeStr = formatTime(targetDate);
+                }
+
+                document.getElementById(`val-leave-${modeKey}`).innerText = leaveTimeStr;
+                document.getElementById(`val-arrive-${modeKey}`).innerText = arriveTimeStr;
+            });
+
+            updateStickyETA();
+        }
+
+        function selectTransportMode(modeKey) {
+            appState.selectedMode = modeKey;
+
+            ['moto', 'car', 'bus'].forEach(key => {
+                const card = document.getElementById(`card-${key}`);
+                const icon = card.querySelector('.select-icon');
+                if (key === modeKey) {
+                    card.className = "transport-card p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/40 hover:border-indigo-600 transition cursor-pointer relative shadow-sm";
+                    if(icon) {
+                        icon.classList.remove('hidden', 'text-slate-300');
+                        icon.classList.add('text-indigo-600');
+                    }
+                } else {
+                    card.className = "transport-card p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition cursor-pointer relative shadow-sm";
+                    if(icon) {
+                        icon.classList.add('hidden', 'text-slate-300');
+                        icon.classList.remove('text-indigo-600');
+                    }
+                }
+            });
+
+            updateStickyETA();
+        }
+
+        function updateStickyETA() {
+            const mode = appState.modes[appState.selectedMode];
+            const totalEst = mode.baseTravel + appState.safetyBuffer;
+            document.getElementById('sticky-eta-display').innerText = `ETA To Faculty : ${totalEst} min`;
+        }
+
+        window.onload = function () {
+            initMap();
+            recalculateTimings();
+        };
+    </script>
+</body>
+</html>

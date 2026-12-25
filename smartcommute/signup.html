@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - SmartCommute</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/welcome.css">
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" data-lang="ms" aria-label="Bahasa Melayu"><img src="img/my.svg" alt=""></button>
+    <button type="button" data-lang="en" aria-label="English"><img src="img/gb.svg" alt=""></button>
+  </header>
+
+  <main class="stage">
+    <img class="map" src="img/campus-map.png" alt="">
+    <i class="shadow"></i><i class="dot red"></i><i class="dot green"></i><i class="dot blue"></i>
+    <svg class="pin" viewBox="0 0 134 188" fill="none" stroke="#000" stroke-width="10" aria-hidden="true">
+      <path stroke-linejoin="round" d="M67 182C52 152 6 114 6 67a61 61 0 0 1 122 0c0 47-46 85-61 115Z"/>
+      <circle cx="67" cy="67" r="22"/>
+    </svg>
+    <h1><a href="index.html"><span data-t="welcome">Welcome to</span>SmartCommute</a></h1>
+    <p class="tagline" data-t="tagline">Navigation for UiTM Shah Alam Students &amp; Staff</p>
+
+    <form class="panel" novalidate>
+      <label><span data-t="email">Email</span><input type="email" name="email" autocomplete="email"></label>
+      <label><span data-t="username">Username</span><input name="username" autocomplete="username"></label>
+      <div class="pair">
+        <label><span data-t="password">Password</span><input type="password" name="password" autocomplete="new-password"></label>
+        <label><span data-t="confirm">Confirm Password</span><input type="password" name="confirm" autocomplete="new-password"></label>
+      </div>
+      <p class="error" role="alert"></p>
+      <button class="btn yellow" data-t="signup">Sign Up</button>
+      <p class="switch"><span data-t="haveAccount">Already have an account?</span> <a href="login.html" data-t="login">Log In</a></p>
+    </form>
+  </main>
+
+  <script src="lib/bcrypt.min.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/lang.js"></script>
+  <script>
+    const form = document.querySelector('form');
+    const error = document.querySelector('.error');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(form));
+      const problem = SC.signUp(values);
+      error.textContent = problem ? t(problem) : '';
+      if (!problem) location.href = 'settings.html';
+    });
+  </script>
+</body>
+</html>
