@@ -26,6 +26,9 @@
         .faculty-card {
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        .faculty-card .card-inner {
+            height: 100%; /* same height when a name takes two lines */
+        }
         .faculty-card:hover {
             transform: translateY(-2px);
         }
@@ -100,116 +103,8 @@
             <!-- CAROUSEL TRACK (Horizontal Scroll Container) -->
             <div id="carouselTrack" class="flex space-x-3 overflow-x-auto no-scrollbar scroll-smooth py-2 px-1 snap-x snap-mandatory">
 
-                <!-- 1. FSKM (Selected active state) -->
-                <div onclick="selectFaculty(this, 'FSKM')" class="faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer">
-                    <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-sm relative group">
-                        <div class="w-10 h-10 rounded-lg bg-purple-700 text-white flex items-center justify-center mb-2 shadow-sm font-bold text-xs">
-                            <i class="fa-solid fa-laptop-code text-base"></i>
-                        </div>
-                        <span class="font-bold text-gray-900 text-sm tracking-wide">FSKM</span>
-                        <span class="text-[10px] text-gray-400 font-medium mt-0.5">Computer & Math</span>
-                    </div>
-                </div>
-
-                <!-- 2. FSG -->
-                <div onclick="selectFaculty(this, 'FSG')" class="faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer">
-                    <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-xs relative group">
-                        <div class="w-10 h-10 rounded-lg bg-teal-600 text-white flex items-center justify-center mb-2 shadow-sm font-bold text-xs">
-                            <i class="fa-solid fa-flask text-base"></i>
-                        </div>
-                        <span class="font-bold text-gray-800 text-sm tracking-wide">FSG</span>
-                        <span class="text-[10px] text-gray-400 font-medium mt-0.5">Applied Sciences</span>
-                    </div>
-                </div>
-
-                <!-- 3. FKA -->
-                <div onclick="selectFaculty(this, 'FKA')" class="faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer">
-                    <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-xs relative group">
-                        <div class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center mb-2 shadow-sm font-bold text-xs">
-                            <i class="fa-solid fa-building-columns text-base"></i>
-                        </div>
-                        <span class="font-bold text-gray-800 text-sm tracking-wide">FKA</span>
-                        <span class="text-[10px] text-gray-400 font-medium mt-0.5">Civil Eng.</span>
-                    </div>
-                </div>
-
-                <!-- 4. FKE -->
-                <div onclick="selectFaculty(this, 'FKE')" class="faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer">
-                    <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-xs relative group">
-                        <div class="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center mb-2 shadow-sm font-bold text-xs">
-                            <i class="fa-solid fa-bolt text-base"></i>
-                        </div>
-                        <span class="font-bold text-gray-800 text-sm tracking-wide">FKE</span>
-                        <span class="text-[10px] text-gray-400 font-medium mt-0.5">Electrical Eng.</span>
-                    </div>
-                </div>
-
-                <!-- 5. FKK -->
-                <div onclick="selectFaculty(this, 'FKK')" class="faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer">
-                    <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-xs relative group">
-                        <div class="w-10 h-10 rounded-lg bg-orange-600 text-white flex items-center justify-center mb-2 shadow-sm font-bold text-xs">
-                            <i class="fa-solid fa-atom text-base"></i>
-                        </div>
-                        <span class="font-bold text-gray-800 text-sm tracking-wide">FKK</span>
-                        <span class="text-[10px] text-gray-400 font-medium mt-0.5">Chemical Eng.</span>
-                    </div>
-                </div>
-
-                <!-- 6. FP -->
-                <div onclick="selectFaculty(this, 'FP')" class="faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer">
-                    <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-xs relative group">
-                        <div class="w-10 h-10 rounded-lg bg-rose-500 text-white flex items-center justify-center mb-2 shadow-sm font-bold text-xs">
-                            <i class="fa-solid fa-[#7e22ce] fa-capsules text-base"></i>
-                        </div>
-                        <span class="font-bold text-gray-800 text-sm tracking-wide">FP</span>
-                        <span class="text-[10px] text-gray-400 font-medium mt-0.5">Pharmacy</span>
-                    </div>
-                </div>
-
-                <!-- 7. FSR -->
-                <div onclick="selectFaculty(this, 'FSR')" class="faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer">
-                    <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-xs relative group">
-                        <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center mb-2 shadow-sm font-bold text-xs">
-                            <i class="fa-solid fa-dumbbell text-base"></i>
-                        </div>
-                        <span class="font-bold text-gray-800 text-sm tracking-wide">FSR</span>
-                        <span class="text-[10px] text-gray-400 font-medium mt-0.5">Sports Science</span>
-                    </div>
-                </div>
-
-                <!-- 8. FAB -->
-                <div onclick="selectFaculty(this, 'FAB')" class="faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer">
-                    <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-xs relative group">
-                        <div class="w-10 h-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center mb-2 shadow-sm font-bold text-xs">
-                            <i class="fa-solid fa-compass-drafting text-base"></i>
-                        </div>
-                        <span class="font-bold text-gray-800 text-sm tracking-wide">FAB</span>
-                        <span class="text-[10px] text-gray-400 font-medium mt-0.5">Architecture</span>
-                    </div>
-                </div>
-
-                <!-- 9. FKPM -->
-                <div onclick="selectFaculty(this, 'FKPM')" class="faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer">
-                    <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-xs relative group">
-                        <div class="w-10 h-10 rounded-lg bg-purple-600 text-white flex items-center justify-center mb-2 shadow-sm font-bold text-xs">
-                            <i class="fa-solid fa-newspaper text-base"></i>
-                        </div>
-                        <span class="font-bold text-gray-800 text-sm tracking-wide">FKPM</span>
-                        <span class="text-[10px] text-gray-400 font-medium mt-0.5">Comm & Media</span>
-                    </div>
-                </div>
-
-                <!-- 10. FSSR (Fakulti Seni Lukis & Seni Reka) -->
-                <div onclick="selectFaculty(this, 'FSSR')" class="faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer">
-                    <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-xs relative group">
-                        <div class="w-10 h-10 rounded-lg bg-pink-600 text-white flex items-center justify-center mb-2 shadow-sm font-bold text-xs">
-                            <i class="fa-solid fa-palette text-base"></i>
-                        </div>
-                        <span class="font-bold text-gray-800 text-sm tracking-wide">FSSR</span>
-                        <span class="text-[10px] text-gray-400 font-medium mt-0.5">Art & Design</span>
-                    </div>
-                </div>
-
+                <!-- The faculty cards are added by loadFaculties() in js/profile.js -->
+                <p class="text-xs text-gray-500 p-4">Loading faculties...</p>
             </div>
 
             <!-- Footer Pagination / Dots Indicator -->
@@ -220,18 +115,18 @@
         </div>
 
         <!-- BOTTOM CARD: Dynamic Buffer Time Setting -->
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mt-6">
+        <div data-buffer class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mt-6">
             
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
                 <div>
                     <h2 class="text-xl font-bold text-gray-900 tracking-tight">Buffer Time Setting</h2>
-                    <p class="text-xs text-gray-500 mt-1">Select preset safety cushion (REQ-ACC-5). Default set to Adequate (REQ-ACC-6).</p>
+                    <p class="text-xs text-gray-500 mt-1">Select preset safety cushion (REQ-ACC-5). New accounts start at 0 (Strict).</p>
                 </div>
                 <!-- Dynamic Total Output Pill -->
                 <div class="flex items-center bg-purple-50 border border-purple-200 px-4 py-2 rounded-xl text-purple-900 self-start md:self-auto">
                     <i class="fa-solid fa-clock-rotate-left text-purple-700 mr-2.5 text-sm"></i>
                     <span class="text-xs font-semibold mr-1.5">Total Buffer:</span>
-                    <span id="totalBufferBadge" class="text-base font-extrabold text-purple-700">+20 mins</span>
+                    <span id="totalBufferBadge" class="text-base font-extrabold text-purple-700">+0 mins</span>
                 </div>
             </div>
 
@@ -245,10 +140,10 @@
                         </div>
                         <div>
                             <p class="text-[11px] text-purple-500 font-medium leading-none">Preset Level</p>
-                            <p id="presetChipLabel" class="text-xs font-bold text-purple-950 mt-1">Adequate Buffer</p>
+                            <p id="presetChipLabel" class="text-xs font-bold text-purple-950 mt-1">Strict Buffer</p>
                         </div>
                     </div>
-                    <span id="presetChipValue" class="text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-md">+10 mins</span>
+                    <span id="presetChipValue" class="text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-md">+0 mins</span>
                 </div>
 
                 <!-- Chip 2: Location Addition -->
@@ -262,7 +157,7 @@
                             <p id="locationChipLabel" class="text-xs font-bold text-gray-800 mt-1">High Rise</p>
                         </div>
                     </div>
-                    <span id="locationChipValue" class="text-xs font-bold text-gray-700 bg-gray-200/60 px-2 py-0.5 rounded-md whitespace-nowrap">+10 mins</span>
+                    <span id="locationChipValue" class="text-xs font-bold text-gray-700 bg-gray-200/60 px-2 py-0.5 rounded-md whitespace-nowrap">+0 mins</span>
                 </div>
             </div>
 
@@ -270,9 +165,9 @@
             <div class="pt-4 border-t border-gray-100">
                 <div class="flex items-center justify-between">
                     <label for="bufferSlider" class="text-base font-bold text-gray-600">Personal Fine Tuning Cushion</label>
-                    <span id="sliderBadge" class="text-sm font-bold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1 rounded-xl">+10 mins extra</span>
+                    <span id="sliderBadge" class="text-sm font-bold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1 rounded-xl">+0 mins extra</span>
                 </div>
-                <input type="range" id="bufferSlider" min="0" max="15" step="5" value="10" oninput="selectPreset(Number(this.value))" class="w-full mt-4 accent-purple-700 cursor-pointer">
+                <input type="range" id="bufferSlider" min="0" max="15" step="5" value="0" oninput="selectPreset(Number(this.value))" class="w-full mt-4 accent-purple-700 cursor-pointer">
                 <div class="flex justify-between text-[11px] font-semibold text-gray-400 mt-1">
                     <span>0 mins (Strict)</span><span>+5 mins</span><span>+10 mins</span><span>+15 mins (Relaxed)</span>
                 </div>
@@ -282,8 +177,17 @@
 
     </div>
 
+    <!-- Pop-up after a profile change is saved, opened by showSaved() in js/profile.js -->
+    <dialog id="savedPopup" class="m-auto w-80 max-w-[90vw] rounded-3xl p-6 text-center shadow-2xl backdrop:bg-black/50">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl"><i class="fa-solid fa-check"></i></div>
+        <h2 class="text-lg font-bold text-gray-900">Changes saved</h2>
+        <p id="savedText" class="mt-1 text-sm text-gray-600"></p>
+        <form method="dialog"><button class="mt-5 w-full py-2.5 rounded-lg bg-[#5f0f68] hover:bg-purple-900 text-white font-bold">OK</button></form>
+    </dialog>
+
     <script src="lib/bcrypt.min.js"></script>
     <script src="js/store.js"></script>
+    <script src="js/icons.js"></script>
 
     <!-- JavaScript logic -->
     <script>
@@ -291,8 +195,8 @@
         const prevBtn = document.getElementById('prevBtn');
         const nextBtn = document.getElementById('nextBtn');
         let selectedFaculty = '';
-        let presetBuffer = 10; // Default: Adequate (REQ-ACC-6)
-        let presetName = 'Adequate';
+        let presetBuffer = 0; // new accounts start at 0
+        let presetName = 'Strict';
         let locationType = '';
 
         function scrollCarousel(direction) {
@@ -316,7 +220,7 @@
             inner.appendChild(badge);
 
             selectedFaculty = code;
-            SC.update({ faculty: code });
+            saveSetting({ faculty: code });
         }
 
         function selectLocation(type) {
@@ -332,14 +236,14 @@
             });
             document.getElementById('locationChipLabel').innerText = SC.LOCATION_NAME[type] ?? 'Not set';
             document.getElementById('locationChipValue').innerText = `+${SC.LOCATION_BUFFER[type] ?? 0} mins`;
-            SC.update({ locationType: type });
+            saveSetting({ locationType: type });
             updateBufferCalculation();
         }
 
         function selectPreset(mins) {
             presetBuffer = mins;
             presetName = { 0: 'Strict', 5: 'Tight', 10: 'Adequate', 15: 'Relaxed' }[mins];
-            SC.update({ buffer: mins });
+            saveSetting({ buffer: mins });
 
             document.getElementById('bufferSlider').value = mins;
             document.getElementById('sliderBadge').innerText = `+${mins} mins extra`;

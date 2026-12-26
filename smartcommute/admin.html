@@ -59,6 +59,7 @@
     </style>
     <script src="lib/bcrypt.min.js"></script>
     <script src="js/store.js"></script>
+    <script src="js/icons.js"></script>
     <script>if (SC.user()?.role !== 'admin') location.replace(SC.user() ? 'map.html' : 'login.html'); // admins only (REQ-ADM-1)</script>
 </head>
 <body class="h-full text-slate-800 flex flex-col antialiased selection:bg-smartpurple-200">
@@ -87,36 +88,25 @@
                 
                 <!-- Left: SmartCommute Badge -->
                 <div class="flex items-center space-x-3">
-                    <a href="map.html" title="Back to map" class="bg-slate-800/90 border border-purple-500/30 rounded-xl px-3 py-1.5 flex items-center space-x-2">
+                    <div class="bg-slate-800/90 border border-purple-500/30 rounded-xl px-3 py-1.5 flex items-center space-x-2">
                         <i class="fa-solid fa-bus-simple text-amber-400 text-lg"></i>
                         <span class="font-extrabold text-white text-sm tracking-tight">SmartCommute</span>
                         <span class="bg-amber-500 text-slate-950 font-bold text-[10px] px-2 py-0.5 rounded-md uppercase tracking-wider">UiTM Shah Alam</span>
-                    </a>
+                    </div>
                 </div>
 
                 <!-- Center/Right Header Controls matching Screenshot 3 -->
                 <div class="flex items-center space-x-2 sm:space-x-3">
-                    <!-- Congestion Chart Button -->
-                    <button onclick="switchMainTab('insights')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl transition shadow flex items-center space-x-1.5">
-                        <i class="fa-solid fa-chart-column text-xs"></i>
-                        <span class="hidden sm:inline">Congestion Chart</span>
+                    <!-- Role label (REQ-ADM-1) -->
+                    <span class="bg-smartpurple-700 text-white font-medium text-xs px-3.5 py-2 rounded-xl shadow flex items-center space-x-2 border border-purple-400/40">
+                        <i class="fa-solid fa-user-shield text-amber-300"></i>
+                        <span>Role: Admin</span>
+                    </span>
+
+                    <!-- Log out -->
+                    <button onclick="SC.logOut()" title="Log out" aria-label="Log out" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs px-3 py-2 rounded-xl transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
                     </button>
-
-                    <!-- Buffer Status Indicator -->
-                    <div class="bg-slate-800 border border-slate-700 text-slate-200 text-xs px-3 py-2 rounded-xl flex items-center space-x-1">
-                        <i class="fa-solid fa-gear text-amber-400"></i>
-                        <span class="hidden sm:inline">Buffer:</span>
-                        <strong class="text-purple-300">10 mins</strong>
-                    </div>
-
-                    <!-- Role Switcher Toggle (REQ-ADM-1) -->
-                    <div class="relative inline-block">
-                        <button onclick="toggleUserRole()" id="role-toggle-btn" class="bg-smartpurple-700 hover:bg-smartpurple-600 text-white font-medium text-xs px-3.5 py-2 rounded-xl shadow transition flex items-center space-x-2 border border-purple-400/40">
-                            <i class="fa-solid fa-user-shield text-amber-300"></i>
-                            <span id="role-toggle-label">Role: Admin</span>
-                            <i class="fa-solid fa-arrows-rotate text-[10px] opacity-75"></i>
-                        </button>
-                    </div>
                 </div>
 
             </div>
@@ -125,21 +115,6 @@
 
     <!-- MAIN APP CONTAINER -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
-
-        <!-- REQ-ADM-1: ACCESS RESTRICTED CARD (VISIBLE WHEN IN NON-ADMIN ROLE) -->
-        <div id="access-restricted-card" class="hidden w-full my-auto custom-card p-8 sm:p-12 text-center border-2 border-red-200">
-            <div class="w-20 h-20 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-inner">
-                <i class="fa-solid fa-user-lock text-3xl"></i>
-            </div>
-            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Access Restricted (REQ-ADM-1)</h2>
-            <p class="text-slate-600 max-w-lg mx-auto mb-6 text-sm">
-                The system shall restrict access for Administrator features to accounts with the <strong>Administrator role</strong> only. You are currently viewing as a <strong>Student / Passenger</strong>.
-            </p>
-            <button onclick="switchRole('ADMIN')" class="bg-smartpurple-700 hover:bg-smartpurple-800 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition inline-flex items-center space-x-2 text-sm">
-                <i class="fa-solid fa-shield-halved"></i>
-                <span>Switch to Administrator Role</span>
-            </button>
-        </div>
 
         <!-- MAIN AUTHORIZED ADMIN CONTENT WRAPPER -->
         <div id="admin-main-wrapper" class="w-full flex flex-col gap-6">
@@ -408,7 +383,7 @@
             </div>
 
             <!-- Form -->
-            <form id="record-form" onsubmit="saveRecordForm(event)" class="p-6 space-y-4">
+            <form id="record-form" onsubmit="saveRecordForm(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
                 <input type="hidden" id="form-record-id">
 
                 <!-- REQ-ADM-6 Validation Banner -->
@@ -455,6 +430,30 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Campus Location / Zone *</label>
                     <input type="text" id="form-location" placeholder="e.g. Commercial Hub Access Road" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-smartpurple-600">
+                </div>
+
+                <!-- Position on the map. Pasting "3.0697, 101.5037" into the first box fills both. -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="form-lat" class="block text-xs font-bold text-slate-600 uppercase mb-1">Latitude</label>
+                        <input type="text" inputmode="decimal" id="form-lat" placeholder="e.g. 3.0697" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-smartpurple-600">
+                    </div>
+                    <div>
+                        <label for="form-lng" class="block text-xs font-bold text-slate-600 uppercase mb-1">Longitude</label>
+                        <input type="text" inputmode="decimal" id="form-lng" placeholder="e.g. 101.5037" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-smartpurple-600">
+                    </div>
+                </div>
+
+                <!-- Google map that fills the two boxes above, see js/mappicker.js -->
+                <div>
+                    <div id="picker-map" class="h-52 rounded-xl border border-slate-300 bg-slate-100 overflow-hidden"></div>
+                    <p id="picker-note" class="mt-1 text-[11px] text-slate-500">Click the map to set the position.</p>
+                </div>
+
+                <!-- Faculty picture for the student settings page (Visible when category is 'faculty') -->
+                <div id="faculty-icon-fields">
+                    <span class="block text-xs font-bold text-slate-600 uppercase mb-1">Icon</span>
+                    <div id="icon-choices" class="grid grid-cols-8 gap-1.5"></div>
                 </div>
 
                 <!-- Shuttle Stop Frequency Parameters (Visible when category is 'stop') -->
@@ -517,19 +516,18 @@
             document.getElementById('modal-header-title').innerText = 'Create New Reference Record';
             document.getElementById('modal-header-icon').className = 'fa-solid fa-plus';
             
+            lockCodeAndCategory(false);
+            chooseIcon(DEFAULT_ICON[0]);
+
             // Default select behavior
             const typeSelect = document.getElementById('form-type');
             typeSelect.value = activeCategoryFilter !== 'all' ? activeCategoryFilter : 'faculty';
             
-            const freqFields = document.getElementById('stop-frequency-fields');
-            if (typeSelect.value === 'stop') {
-                freqFields.classList.remove('hidden');
-            } else {
-                freqFields.classList.add('hidden');
-            }
+            showFieldsFor(typeSelect.value);
 
             hideValidationError();
             document.getElementById('record-modal').classList.remove('hidden');
+            openMapPicker();
         }
 
         function openEditModal(id) {
@@ -537,25 +535,58 @@
             if (!item) return;
 
             document.getElementById('form-record-id').value = item.id;
+            lockCodeAndCategory(true);
+            chooseIcon(facultyIcon(item.code, item.icon)[0]);
             document.getElementById('form-type').value = item.type;
             document.getElementById('form-code').value = item.code;
             document.getElementById('form-name').value = item.name;
             document.getElementById('form-location').value = item.location;
+            document.getElementById('form-lat').value = item.lat ?? '';
+            document.getElementById('form-lng').value = item.lng ?? '';
             document.getElementById('form-status').value = item.status;
             document.getElementById('form-buses-per-hr').value = item.busesPerHr || 4;
             document.getElementById('form-operating-hrs').value = item.operatingHrs || 14;
 
-            const freqFields = document.getElementById('stop-frequency-fields');
-            if (item.type === 'stop') {
-                freqFields.classList.remove('hidden');
-            } else {
-                freqFields.classList.add('hidden');
-            }
+            showFieldsFor(item.type);
 
             document.getElementById('modal-header-title').innerText = 'Update Reference Record';
             document.getElementById('modal-header-icon').className = 'fa-solid fa-pen-to-square';
             hideValidationError();
             document.getElementById('record-modal').classList.remove('hidden');
+            openMapPicker();
+        }
+
+        // Bus fields are only for stops, icons are only for faculties
+        function showFieldsFor(type) {
+            document.getElementById('stop-frequency-fields').classList.toggle('hidden', type !== 'stop');
+            document.getElementById('faculty-icon-fields').classList.toggle('hidden', type !== 'faculty');
+        }
+
+        let chosenIcon = '';
+        function chooseIcon(icon) {
+            chosenIcon = icon;
+            const choices = ICON_CHOICES.includes(icon) ? ICON_CHOICES : [icon, ...ICON_CHOICES];
+            document.getElementById('icon-choices').replaceChildren(...choices.map(name => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.title = name.replace('fa-', '').replaceAll('-', ' ');
+                button.setAttribute('aria-label', button.title);
+                button.setAttribute('aria-pressed', name === icon);
+                button.className = 'h-9 rounded-lg border text-sm transition ' + (name === icon
+                    ? 'bg-smartpurple-700 border-smartpurple-700 text-white'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100');
+                const picture = document.createElement('i');
+                picture.className = `fa-solid ${name}`;
+                button.append(picture);
+                button.addEventListener('click', () => chooseIcon(name));
+                return button;
+            }));
+        }
+
+        // The code is the document ID in Firestore, so it can't change after the record is created
+        function lockCodeAndCategory(locked) {
+            document.getElementById('form-code').disabled = locked;
+            document.getElementById('form-type').disabled = locked;
         }
 
         function closeRecordModal() {
@@ -578,48 +609,74 @@
             document.getElementById('delete-confirm-modal').classList.add('hidden');
         }
 
+        async function confirmDeleteExecute() {
+            const item = refRecords.find(r => r.id === deleteTargetId);
+            closeDeleteModal();
+            if (!item) return;
+            const answer = await askAdmin(`/admin/records/${encodeURI(item.id)}`, undefined, 'DELETE');
+            if (answer.error) return triggerToast('Not Deleted', SERVER_ERRORS[answer.error] ?? 'Please log in again.', 'amber');
+            triggerToast('Record Deleted (REQ-ADM-7)', `Reference entity "${item.name}" deleted.`, 'purple');
+            triggerBroadcastSync(`Reference entry ${item.code} deleted.`);
+            loadRecords();
+        }
+
         // -------------------------------------------------------------
         // NAVIGATION & ROLE SWITCHING (FIXES switchMainTab ReferenceError)
         // -------------------------------------------------------------
-        let currentRole = 'ADMIN';
         let activeMainTab = 'insights';
         let activeCategoryFilter = 'all';
         let activeGateInsight = 'main';
         let chartInstance = null;
 
-        // Initial Mock Reference Data
-        let refRecords = [
-            { id: '1', type: 'faculty', code: 'FSKM', name: 'Faculty of Computer & Mathematical Sciences', location: 'InforTech Complex', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
-            { id: '2', type: 'faculty', code: 'FSG', name: 'Faculty of Applied Sciences', location: 'Science Complex', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
-            { id: '3', type: 'faculty', code: 'FUU', name: 'Faculty of Law', location: 'Legal Studies Block', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
-            { id: '4', type: 'faculty', code: 'FAB', name: 'Faculty of Architecture, Planning & Surveying', location: 'Built Environment Hub', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
-            { id: '5', type: 'faculty', code: 'FSSR', name: 'Faculty of Art & Design', location: 'Creative Arts Square', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
-            { id: '6', type: 'gate', code: 'GATE-01', name: 'Main Gate (Seksyen 2)', location: 'Persiaran Dato\' Menteri Roundabout', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
-            { id: '7', type: 'gate', code: 'GATE-02', name: 'Back Gate (Seksyen 7)', location: 'Near UNISEL / Commercial Hub', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
-            { id: '8', type: 'gate', code: 'GATE-03', name: 'Hotel UiTM Gate (Pintu 3)', location: 'Seksyen 6 Access Road', status: 'Restricted', busesPerHr: 0, operatingHrs: 0 },
-            { id: '9', type: 'stop', code: 'STOP-SEC7', name: 'Seksyen 7 Commercial Stop', location: 'Commercial Hub ', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
-            { id: '10', type: 'stop', code: 'STOP-INTEC', name: 'INTEC College Stop', location: 'Section 17 Access', status: 'Active', busesPerHr: 0, operatingHrs: 0 },
-            { id: '11', type: 'stop', code: 'STOP-FSKM', name: 'FSKM Shuttle Stop', location: 'FSKM / FSR / FKPM Hub', status: 'Active', busesPerHr: 0, operatingHrs: 0}
-        ];
+        // Faculties, gates and stops, loaded from Firestore through server/main.py
+        let refRecords = [];
+        let tableNote = 'Loading records...';
+
+        const SERVER_ERRORS = {
+            badCode: 'Code must be 2 to 20 letters, numbers, dashes or underscores.',
+            codeTaken: 'That code is already used. Codes must be unique.',
+            recordGone: 'That record no longer exists. Refresh the page.',
+            noServer: 'The server is not answering. Nothing was saved.'
+        };
+
+        // Talks to the server. Sends people away if they are not logged in as an admin.
+        async function askAdmin(path, data, method) {
+            const answer = await SC.askServer(path, data, method);
+            if (answer.error === 'adminOnly') window.location.replace('map.html');
+            else if (answer.error && !SERVER_ERRORS[answer.error]) window.location.replace('login.html');
+            return answer;
+        }
+
+        async function loadRecords() {
+            const answer = await askAdmin('/admin/records', undefined, 'GET');
+            if (answer.error) tableNote = 'Could not load records. Check that the server is running, then refresh.';
+            else {
+                refRecords = answer;
+                tableNote = 'No matching reference entities found.';
+            }
+            renderRefTable();
+        }
 
         let deleteTargetId = null;
 
         window.onload = function() {
             renderGateChart('main');
             renderRefTable();
+            loadRecords();
             updateAggregatedMetrics();
+
+            // Google Maps copies "3.0697, 101.5037", so split it into the two boxes
+            document.getElementById('form-lat').addEventListener('input', function () {
+                const parts = this.value.split(',');
+                if (parts.length !== 2 || !parts[1].trim()) return;
+                this.value = parts[0].trim();
+                document.getElementById('form-lng').value = parts[1].trim();
+            });
 
             // Listen to type changes in modal to toggle bus frequency input fields
             const formType = document.getElementById('form-type');
             if (formType) {
-                formType.addEventListener('change', function() {
-                    const freqFields = document.getElementById('stop-frequency-fields');
-                    if (this.value === 'stop') {
-                        freqFields.classList.remove('hidden');
-                    } else {
-                        freqFields.classList.add('hidden');
-                    }
-                });
+                formType.addEventListener('change', () => showFieldsFor(formType.value));
             }
         };
 
@@ -662,33 +719,6 @@
             renderRefTable();
         }
 
-        function toggleUserRole() {
-            if (currentRole === 'ADMIN') {
-                switchRole('STUDENT');
-            } else {
-                switchRole('ADMIN');
-            }
-        }
-
-        function switchRole(role) {
-            currentRole = role;
-            const restrictedCard = document.getElementById('access-restricted-card');
-            const adminMainWrapper = document.getElementById('admin-main-wrapper');
-            const roleLabel = document.getElementById('role-toggle-label');
-
-            if (role === 'STUDENT') {
-                roleLabel.innerText = 'Role: Student';
-                restrictedCard.classList.remove('hidden');
-                adminMainWrapper.classList.add('hidden');
-                triggerToast('Role Switched', 'Viewing as Student Passenger. Admin features locked (REQ-ADM-1).', 'amber');
-            } else {
-                roleLabel.innerText = 'Role: Admin';
-                restrictedCard.classList.add('hidden');
-                adminMainWrapper.classList.remove('hidden');
-                triggerToast('Role Switched', 'Returned to Administrator role.', 'purple');
-            }
-        }
-
         function renderRefTable() {
             const tbody = document.getElementById('ref-table-body');
             const emptyView = document.getElementById('empty-table-view');
@@ -707,6 +737,7 @@
 
             if (filtered.length === 0) {
                 tbody.innerHTML = '';
+                emptyView.querySelector('p').innerText = tableNote;
                 emptyView.classList.remove('hidden');
                 return;
             }
@@ -767,7 +798,7 @@
         // REQ-ADM-7: CONFIRMATION TOAST
         // REQ-ADM-8: LIVE BROADCAST STATUS SYNC
         // -------------------------------------------------------------
-        function saveRecordForm(event) {
+        async function saveRecordForm(event) {
             event.preventDefault();
 
             const id = document.getElementById('form-record-id').value;
@@ -786,6 +817,16 @@
             if (!name) errors.push("Entity Name is required.");
             if (!location) errors.push("Campus Location is required.");
 
+            // Coordinates can be left empty, but not half filled
+            const latText = document.getElementById('form-lat').value.trim();
+            const lngText = document.getElementById('form-lng').value.trim();
+            const lat = Number(latText), lng = Number(lngText); // NaN when it is not a number
+            const hasPosition = Boolean(latText || lngText);
+            if (hasPosition && (!latText || !lngText)) errors.push("Fill in both Latitude and Longitude, or leave both empty.");
+            else if (hasPosition && !(lat >= 0.5 && lat <= 7.5 && lng >= 99 && lng <= 120)) {
+                errors.push("Those coordinates are not in Malaysia. Latitude should be about 3.07 and Longitude about 101.50.");
+            }
+
             // Enforce Unique Code Check
             const duplicateCode = refRecords.find(r => r.code === code && r.id !== String(id));
             if (duplicateCode) {
@@ -803,25 +844,28 @@
                 return;
             }
 
-            // Save Data
+            // Save Data: PUT changes a record (REQ-ADM-4), POST adds a new one (REQ-ADM-3)
+            const record = { type, code, name, location, status, busesPerHr, operatingHrs };
+            if (type === 'faculty') record.icon = chosenIcon;
+            if (hasPosition) Object.assign(record, { lat, lng });
+            const saveButton = event.target.querySelector('[type="submit"]');
+            saveButton.disabled = true;
+            const answer = id
+                ? await askAdmin(`/admin/records/${encodeURI(id)}`, record, 'PUT')
+                : await askAdmin('/admin/records', record);
+            saveButton.disabled = false;
+            if (answer.error) return showValidationError([SERVER_ERRORS[answer.error] ?? 'Please log in again.']);
+
             if (id) {
-                // Update (REQ-ADM-4)
-                const index = refRecords.findIndex(r => r.id === String(id));
-                if (index !== -1) {
-                    refRecords[index] = { id: String(id), type, code, name, location, status, busesPerHr, operatingHrs };
-                    triggerToast('Record Updated (REQ-ADM-7)', `Reference entity "${name}" updated successfully.`, 'purple');
-                    triggerBroadcastSync(`Reference entry ${code} updated.`);
-                }
+                triggerToast('Record Updated (REQ-ADM-7)', `Reference entity "${name}" updated successfully.`, 'purple');
+                triggerBroadcastSync(`Reference entry ${code} updated.`);
             } else {
-                // Create (REQ-ADM-3)
-                const newId = Date.now().toString();
-                refRecords.push({ id: newId, type, code, name, location, status, busesPerHr, operatingHrs });
                 triggerToast('Record Created (REQ-ADM-7)', `New ${type} "${name}" added to reference database.`, 'purple');
                 triggerBroadcastSync(`New reference entry ${code} stored.`);
             }
 
             closeRecordModal();
-            renderRefTable();
+            loadRecords();
             updateAggregatedMetrics();
         }
 
@@ -995,5 +1039,6 @@
             });
         }
     </script>
+    <script src="js/mappicker.js"></script>
 </body>
 </html>

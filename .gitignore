@@ -1,0 +1,5 @@
+API KEYS AND DB SETUP/
+__pycache__/
+.env
+*key*.json
+*key*.txt

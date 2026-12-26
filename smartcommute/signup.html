@@ -26,7 +26,10 @@
 
     <form class="panel" novalidate>
       <label><span data-t="email">Email</span><input type="email" name="email" autocomplete="email"></label>
-      <label><span data-t="username">Username</span><input name="username" autocomplete="username"></label>
+      <div class="pair">
+        <label><span data-t="name">Name</span><input name="name" autocomplete="name" maxlength="50"></label>
+        <label><span data-t="username">Username</span><input name="username" autocomplete="username"></label>
+      </div>
       <div class="pair">
         <label><span data-t="password">Password</span><input type="password" name="password" autocomplete="new-password"></label>
         <label><span data-t="confirm">Confirm Password</span><input type="password" name="confirm" autocomplete="new-password"></label>
@@ -43,12 +46,18 @@
   <script>
     const form = document.querySelector('form');
     const error = document.querySelector('.error');
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const values = Object.fromEntries(new FormData(form));
-      const problem = SC.signUp(values);
+      const button = form.querySelector('.btn');
+      button.disabled = true; // stops a double click while the server is saving
+      button.textContent = t('wait');
+      error.textContent = ''; // clear the message from the last try
+      const problem = await SC.signUp(values);
+      button.disabled = false;
+      button.textContent = t('signup');
       error.textContent = problem ? t(problem) : '';
-      if (!problem) location.href = 'settings.html';
+      if (!problem) location.href = 'map.html';
     });
   </script>
 </body>
