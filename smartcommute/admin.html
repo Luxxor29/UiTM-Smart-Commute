@@ -67,8 +67,8 @@
     <!-- TOP SYSTEM BROADCAST SYNC BANNER (REQ-ADM-8) -->
     <div id="broadcast-banner" class="bg-gradient-to-r from-smartpurple-900 via-smartpurple-800 to-indigo-900 text-white text-xs py-2 px-4 shadow-md flex items-center justify-between z-40">
         <div class="max-w-7xl mx-auto w-full flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-400/20 text-purple-200 border border-purple-400/30">
+            <div class="flex items-center space-x-2 min-w-0">
+                <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-400/20 text-purple-200 border border-purple-400/30">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-1"></span> LIVE SYNC
                 </span>
                 <span id="broadcast-status-text" class="text-purple-100 truncate">
@@ -91,7 +91,7 @@
                     <div class="bg-slate-800/90 border border-purple-500/30 rounded-xl px-3 py-1.5 flex items-center space-x-2">
                         <i class="fa-solid fa-bus-simple text-amber-400 text-lg"></i>
                         <span class="font-extrabold text-white text-sm tracking-tight">SmartCommute</span>
-                        <span class="bg-amber-500 text-slate-950 font-bold text-[10px] px-2 py-0.5 rounded-md uppercase tracking-wider">UiTM Shah Alam</span>
+                        <span class="hidden sm:inline bg-amber-500 text-slate-950 font-bold text-[10px] px-2 py-0.5 rounded-md uppercase tracking-wider">UiTM Shah Alam</span>
                     </div>
                 </div>
 
@@ -154,7 +154,7 @@
                             </div>
                             <div>
                                 <h3 class="font-bold text-base tracking-wide">UiTM Shah Alam Gate Congestion Chart</h3>
-                                <p class="text-xs text-slate-400">Real-Time & Historical Traffic Density Across Campus Gates</p>
+                                <p class="text-xs text-slate-400">Typical Gate Congestion by Hour (sample data)</p>
                             </div>
                         </div>
                         <span class="bg-purple-900/60 text-purple-200 text-[11px] font-semibold px-3 py-1 rounded-full border border-purple-500/30">
@@ -663,6 +663,7 @@
             renderGateChart('main');
             renderRefTable();
             loadRecords();
+            loadGates();
             updateAggregatedMetrics();
 
             // Google Maps copies "3.0697, 101.5037", so split it into the two boxes
@@ -943,26 +944,39 @@
         // -------------------------------------------------------------
         // REQ-ADM-9: GATE CONGESTION CHART GENERATOR
         // -------------------------------------------------------------
+        // The words for each gate. The hourly numbers (values) come from Firestore, see loadGates()
+        let gatesLoaded = false;
         const gateChartData = {
             main: {
                 title: "Main Gate (Seksyen 2 Roundabout) — Hourly Congestion Index",
                 peakBadge: "Peak: 07:30 - 08:30 AM",
                 advice: "Main Gate experiences heavy vehicle queuing from Persiaran Dato' Menteri roundabout during morning lectures (07:30 AM - 08:30 AM). Consider using the Back Gate via Seksyen 7 if coming from off-campus housing.",
-                values: [3, 9, 8, 5, 4, 3, 4, 6, 8, 9, 5, 3, 2]
+                code: 'GATE-01',
+                values: null
             },
             back: {
                 title: "Back Gate (Seksyen 7 UNISEL Hub) — Hourly Congestion Index",
-                peakBadge: "Peak: 08:00 - 09:00 AM",
-                advice: "Back Gate handles dense commercial and student apartment shuttle traffic. Moderate congestion is observed between 08:00 AM and 09:00 AM.",
-                values: [2, 6, 9, 4, 3, 2, 3, 5, 7, 8, 4, 2, 1]
+                peakBadge: "Peak: 07:45 - 08:45 AM",
+                advice: "This gate serves high volume of student motorcycles and cars coming from Seksyen 7 (Kristal/Plumbum/Suria). Traffic spikes sharply at 07:50 AM.",
+                code: 'GATE-02',
+                values: null
             },
             hotel: {
                 title: "Hotel UiTM Gate (Pintu 3 Seksyen 6) — Hourly Congestion Index",
-                peakBadge: "Restricted Access Peak: 05:00 - 06:00 PM",
-                advice: "Hotel UiTM Gate has restricted operating hours. Traffic spikes during evening staff exit hours (05:00 PM - 06:00 PM).",
-                values: [1, 2, 4, 3, 2, 2, 2, 4, 5, 6, 8, 3, 1]
+                peakBadge: "Open: 06:30-09:00 & 16:30-19:00",
+                advice: "Pintu 3 operates on a restricted schedule (06:30 AM – 09:00 AM & 04:30 PM – 07:00 PM weekdays). It is currently CLOSED outside these windows. Plan route via Main Gate or Back Gate instead.",
+                code: 'GATE-03',
+                values: null
             }
         };
+
+        // Gets the hourly numbers from Firestore, then draws the chart again
+        async function loadGates() {
+            const levels = await SC.askServer('/gates', undefined, 'GET');
+            Object.values(gateChartData).forEach(gate => { gate.values = levels[gate.code] ?? null; });
+            gatesLoaded = true;
+            renderGateChart(activeGateInsight);
+        }
 
         function selectGateInsight(gateKey) {
             activeGateInsight = gateKey;
@@ -979,15 +993,17 @@
 
         function renderGateChart(gateKey) {
             const dataConfig = gateChartData[gateKey] || gateChartData.main;
+            const values = dataConfig.values ?? [];
+            const badge = dataConfig.values || !gatesLoaded ? dataConfig.peakBadge : 'No data for this gate';
 
             document.getElementById('chart-gate-title').innerText = dataConfig.title;
-            document.getElementById('chart-peak-badge').innerHTML = `<i class="fa-regular fa-clock mr-1"></i><span>${dataConfig.peakBadge}</span>`;
+            document.getElementById('chart-peak-badge').innerHTML = `<i class="fa-regular fa-clock mr-1"></i><span>${badge}</span>`;
             document.getElementById('chart-advice-text').innerText = dataConfig.advice;
 
             const labels = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
             
             // Map values to Tailwind hex palette (Green: 0-3, Orange: 4-6, Red: 7-10)
-            const barColors = dataConfig.values.map(val => {
+            const barColors = values.map(val => {
                 if (val >= 7) return '#ef4444'; // Red
                 if (val >= 4) return '#f59e0b'; // Amber / Orange
                 return '#10b981'; // Green
@@ -1004,7 +1020,7 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        data: dataConfig.values,
+                        data: values,
                         backgroundColor: barColors,
                         borderRadius: 6,
                         borderSkipped: false,
@@ -1019,7 +1035,7 @@
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    return ` Congestion Level: ${context.parsed.y} / 10`;
+                                    return context.parsed.y ? ` Congestion Level: ${context.parsed.y} / 10` : ' Gate closed';
                                 }
                             }
                         }

@@ -107,11 +107,8 @@
                 <p class="text-xs text-gray-500 p-4">Loading faculties...</p>
             </div>
 
-            <!-- Footer Pagination / Dots Indicator -->
-            <div class="flex items-center justify-center space-x-1.5 mt-4">
-                <span class="w-4 h-1.5 bg-purple-600 rounded-full"></span>
-                <span class="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
-            </div>
+            <!-- Page dots, drawn by updateCarousel() below -->
+            <div id="carouselDots" class="flex items-center justify-center space-x-1.5 mt-4"></div>
         </div>
 
         <!-- BOTTOM CARD: Dynamic Buffer Time Setting -->
@@ -120,7 +117,7 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
                 <div>
                     <h2 class="text-xl font-bold text-gray-900 tracking-tight">Buffer Time Setting</h2>
-                    <p class="text-xs text-gray-500 mt-1">Select preset safety cushion (REQ-ACC-5). New accounts start at 0 (Strict).</p>
+                    <p class="text-xs text-gray-500 mt-1">Select preset safety cushion. New accounts start at 0 (Strict).</p>
                 </div>
                 <!-- Dynamic Total Output Pill -->
                 <div class="flex items-center bg-purple-50 border border-purple-200 px-4 py-2 rounded-xl text-purple-900 self-start md:self-auto">
@@ -163,13 +160,14 @@
 
             <!-- Buffer level slider (REQ-ACC-5 & REQ-ACC-6) -->
             <div class="pt-4 border-t border-gray-100">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-3">
                     <label for="bufferSlider" class="text-base font-bold text-gray-600">Personal Fine Tuning Cushion</label>
-                    <span id="sliderBadge" class="text-sm font-bold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1 rounded-xl">+0 mins extra</span>
+                    <span id="sliderBadge" class="whitespace-nowrap text-sm font-bold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1 rounded-xl">+0 mins extra</span>
                 </div>
                 <input type="range" id="bufferSlider" min="0" max="15" step="5" value="0" oninput="selectPreset(Number(this.value))" class="w-full mt-4 accent-purple-700 cursor-pointer">
-                <div class="flex justify-between text-[11px] font-semibold text-gray-400 mt-1">
-                    <span>0 mins (Strict)</span><span>+5 mins</span><span>+10 mins</span><span>+15 mins (Relaxed)</span>
+                <!-- mx-2 is half the knob's width, and w-0 centres each label on its point, so they line up with the knob -->
+                <div class="flex justify-between mx-2 text-[11px] font-semibold text-gray-400 text-center whitespace-nowrap mt-1">
+                    <span class="w-0 flex justify-center"><span>0 mins<br>(Strict)</span></span><span class="w-0 flex justify-center">+5 mins</span><span class="w-0 flex justify-center">+10 mins</span><span class="w-0 flex justify-center"><span>+15 mins<br>(Relaxed)</span></span>
                 </div>
             </div>
 
@@ -194,14 +192,14 @@
         const track = document.getElementById('carouselTrack');
         const prevBtn = document.getElementById('prevBtn');
         const nextBtn = document.getElementById('nextBtn');
+        let facultyPage = 0; // which page of faculty cards is showing, 0 is the first
         let selectedFaculty = '';
         let presetBuffer = 0; // new accounts start at 0
         let presetName = 'Strict';
         let locationType = '';
 
         function scrollCarousel(direction) {
-            const scrollAmount = track.clientWidth * 0.7;
-            track.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+            track.scrollTo({ left: (facultyPage + direction) * track.clientWidth, behavior: 'smooth' });
         }
 
         function selectFaculty(element, code) {
@@ -258,10 +256,20 @@
             document.getElementById('totalBufferBadge').innerText = `+${total} mins`;
         }
 
-        track.addEventListener('scroll', () => {
+        // Updates the arrows and the page dots. Runs when the cards load, scroll or change size.
+        function updateCarousel() {
             prevBtn.disabled = track.scrollLeft <= 10;
             nextBtn.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 10;
-        });
+
+            const cards = track.querySelectorAll('.faculty-card');
+            if (cards.length === 0) return; // still loading
+            const cardsPerPage = Math.floor(track.clientWidth / cards[0].offsetWidth);
+            const pages = Math.ceil(cards.length / cardsPerPage);
+            facultyPage = nextBtn.disabled ? pages - 1 : Math.round(track.scrollLeft / track.clientWidth);
+            document.getElementById('carouselDots').innerHTML = Array.from({ length: pages }, (_, page) =>
+                `<span class="${page === facultyPage ? 'w-4 bg-purple-600' : 'w-1.5 bg-gray-300'} h-1.5 rounded-full"></span>`).join('');
+        }
+        track.addEventListener('scroll', updateCarousel);
         prevBtn.disabled = true;
     </script>
     <script src="js/profile.js"></script>

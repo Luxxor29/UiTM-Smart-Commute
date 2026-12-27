@@ -126,6 +126,9 @@ const SC = (() => {
     const answer = await askServer('/me', sent, 'PUT');
     if (!answer.error) {
       if (changes.email) changes.email = answer.email;
+      if ('address' in changes) { // the place Google found, homeLat is null if it found none
+        Object.assign(changes, { address: answer.address, homeLat: answer.homeLat, homeLng: answer.homeLng });
+      }
       if (changes.faculty && !answer.faculty) changes.faculty = ''; // an admin deleted that faculty
       saveHere(changes);
     }

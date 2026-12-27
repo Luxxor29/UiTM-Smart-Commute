@@ -54,8 +54,14 @@ form { display: grid; gap: 16px; padding: 18px 28px; }
 @media (min-width: 1600px) and (min-height: 850px) { .panel > * { zoom: 1.35; } .topbar { height: 64px; } }
 @media (max-width: 1150px) and (min-width: 900px) { .btn { width: 130px; } .start { padding: 18px 20px; } }
 @media (max-width: 899px) {
-  .stage { padding: 32px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 520px; margin: 0 auto; }
-  .map, .dot, .shadow { display: none; }
+  /* the campus map sits below the box. --map is its width, and it is .718 times as tall */
+  .stage { --map: min(100vw, 520px); position: relative; padding: 32px 20px calc(var(--map) * .718 + 8px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 520px; margin: 0 auto; }
+  .map { position: absolute; left: 0; bottom: 0; width: 100%; }
+  .dot { position: absolute; width: 12px; height: 12px; margin: -2px; border-radius: 50%; }
+  .red { left: 1.2%; bottom: calc(var(--map) * .27); background: #ff3131; }
+  .blue { left: 92.2%; bottom: calc(var(--map) * .238); background: #38b6ff; }
+  .green { left: 74.4%; bottom: calc(var(--map) * .467); background: #7ed957; }
+  .shadow { display: none; }
   .pin { width: 72px; }
   h1 { font-size: clamp(44px, 17vw, 80px); line-height: .9; }
   h1 span { font-size: .6em; }

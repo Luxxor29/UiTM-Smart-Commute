@@ -23,11 +23,19 @@ SAMPLES = [
     ("stop", "STOP-FSKM", "FSKM Shuttle Stop", "FSKM / FSR / FKPM Hub", "Active"),
 ]
 
+# Sample traffic at each gate, one number per hour from 7 AM to 7 PM. 0 is closed, 10 is a severe queue
+CONGESTION = {
+    "GATE-01": [3, 9, 8, 5, 4, 3, 4, 6, 8, 9, 5, 3, 2],
+    "GATE-02": [4, 8, 9, 7, 5, 4, 5, 7, 8, 7, 4, 3, 2],
+    "GATE-03": [0, 8, 0, 0, 0, 0, 0, 0, 0, 7, 6, 0, 0],
+}
+
 for record_type, code, name, location, status in SAMPLES:
     collection, prefix = RECORD_TYPES[record_type]
     buses, hours = (4, 14) if record_type == "stop" else (0, 0)
     sample = record_fields(RecordData(type=record_type, code=code, name=name, location=location,
-                                      status=status, busesPerHr=buses, operatingHrs=hours))
+                                      status=status, busesPerHr=buses, operatingHrs=hours,
+                                      congestion=CONGESTION.get(code)))
     ref = db.collection(collection).document(code.lower())
     saved = ref.get().to_dict() or {}
     ref.set({prefix + "Code": code, **sample, **saved})

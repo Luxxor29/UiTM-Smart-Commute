@@ -34,6 +34,15 @@ async function saveSetting(changes) {
   else if (changes.faculty && !SC.user().faculty) location.reload(); // that faculty was just deleted
 }
 
+// After saving a home: fills the box with the place Google found, or says that it found none
+function showHome(typed) {
+  const { address, homeLat } = SC.user();
+  if (byId('address').value.trim() === typed) byId('address').value = address; // unless they are typing again
+  if (address && homeLat === null) {
+    profileMessage("Saved, but Google couldn't find this place. Try adding the area, e.g. Seksyen 7.", true);
+  } else profileMessage(homeLat ? 'Saved as the closest match on Google Maps.' : 'Saved.');
+}
+
 // Makes one card for each Active faculty in Firestore, so the admin's changes show up here
 async function loadFaculties() {
   const track = byId('carouselTrack');
@@ -45,7 +54,7 @@ async function loadFaculties() {
   track.replaceChildren(...faculties.map(({ code, name, icon: savedIcon }) => {
     const [icon, colour] = facultyIcon(code, savedIcon);
     const card = document.createElement('div');
-    card.className = 'faculty-card snap-start flex-none w-[calc(25%-9px)] sm:w-[calc(20%-9.6px)] cursor-pointer';
+    card.className = 'faculty-card snap-start flex-none w-[calc(33.333%-8px)] max-sm:[&_.card-inner]:px-1.5 sm:w-[calc(20%-9.6px)] cursor-pointer';
     card.title = name;
     card.innerHTML = `
       <div class="card-inner border border-gray-200 bg-white hover:border-purple-300 rounded-xl p-3.5 flex flex-col items-center justify-center text-center shadow-xs relative group">
@@ -62,7 +71,8 @@ async function loadFaculties() {
     if (code === me.faculty) selectFaculty(card, code);
     return card;
   }));
-  track.dispatchEvent(new Event('scroll')); // updates the arrow buttons
+  // Updates the arrows and page dots now, and again whenever the cards change size
+  if (faculties.length) new ResizeObserver(updateCarousel).observe(track.firstElementChild);
   if (me.faculty && !faculties.some(f => f.code === me.faculty)) {
     profileMessage(`Your faculty (${me.faculty}) is no longer available. Please choose another one.`, true);
   }
@@ -86,14 +96,19 @@ function startProfile() {
 
   // Name and home location save by themselves when you press Enter or click away
   for (const [field, label] of [['name', 'name'], ['address', 'home location']]) {
+    byId(field).addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); byId(field).blur(); } // saves only this box
+    });
     byId(field).addEventListener('change', async () => {
       const value = byId(field).value.trim();
       if (field === 'name' && !value) return profileMessage('Name cannot be empty.', true);
       if (value === SC.user()[field]) return; // nothing changed
+      if (field === 'address') profileMessage('Finding your home on Google Maps...');
       const error = await SC.update({ [field]: value });
       if (error) return showProblem(error);
       SC.drawAvatar(byId('avatar'), SC.user());
-      profileMessage('Saved.');
+      if (field === 'address') showHome(value);
+      else profileMessage('Saved.');
       showSaved(label);
     });
   }
@@ -131,13 +146,15 @@ function startProfile() {
     const before = SC.user();
     const { locationType, faculty, buffer } = before;
     const bufferChange = me.role === 'admin' ? {} : { buffer: Math.min(buffer, 15) }; // admins have no buffer
-    const error = await SC.save({ name, email, address,
+    const homeChange = address === before.address ? {} : { address }; // it usually saves by itself
+    const error = await SC.save({ name, email, ...homeChange,
                                   locationType, faculty, ...bufferChange, oldPassword, newPassword });
     button.disabled = false;
     if (error) return showProblem(error);
     byId('password').value = byId('oldPassword').value = '';
     SC.drawAvatar(byId('avatar'), SC.user());
-    profileMessage('Saved.');
+    if ('address' in homeChange) showHome(address);
+    else profileMessage('Saved.');
     const saved = [];
     if (name !== before.name) saved.push('name');
     if (email.toLowerCase() !== before.email) saved.push('email');
