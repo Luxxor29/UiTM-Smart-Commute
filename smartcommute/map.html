@@ -794,7 +794,8 @@
     <script src="js/store.js"></script>
     <script>
         // ---------- Google Maps ----------
-
+        let campusMap; // the map
+        let pin;       // the destination pin
         // Google calls this when it has finished loading
         async function initMap() {
         const { Map } = await google.maps.importLibrary("maps");
@@ -813,7 +814,7 @@
             }
         }
 
-        const campusMap = new Map(document.getElementById("map"), {
+        campusMap = new Map(document.getElementById("map"), {
             center: center,
             zoom: 16,
             mapId: "DEMO_MAP_ID",
@@ -823,7 +824,7 @@
 
         // Only add a pin if the faculty has a location
         if (place) {
-            new AdvancedMarkerElement({ map: campusMap, position: place, title: code });
+            pin = new AdvancedMarkerElement({ map: campusMap, position: place, title: code });
         }
         }
 
@@ -862,6 +863,37 @@
             // Same picture as the settings page: the user's photo, or their first initial
             document.querySelectorAll('.user-avatar').forEach(el => SC.drawAvatar(el, account));
         }
+
+        // ---------- Search bar ----------
+        const searchBox = document.getElementById("ai-prompt-input");
+        const searchBtn = document.getElementById("search-btn");
+
+        async function searchPlace() {
+        const text = searchBox.value.trim();
+        if (!text || !campusMap) return;
+
+        searchBtn.disabled = true; // stops double clicks while ILMU is thinking
+        try {
+            const place = await SC.askServer("/search?q=" + encodeURIComponent(text), undefined, "GET");
+            if (!place.found) return alert("Sorry, I couldn't find that place. Try the faculty name.");
+            if (!place.lat || !place.lng) return alert(place.name + " has no location yet.");
+
+            const spot = { lat: place.lat, lng: place.lng };
+            pin ??= new google.maps.marker.AdvancedMarkerElement({ map: campusMap });
+            pin.position = spot;
+            pin.title = place.name;
+            campusMap.panTo(spot); // slide the map there
+            document.getElementById("destination-name").textContent = place.found.toUpperCase();
+        } catch (error) {
+            console.error(error);
+            alert("Search isn't working right now. Please try again.");
+        } finally {
+            searchBtn.disabled = false;
+        }
+        }
+        
+        searchBtn.addEventListener("click", searchPlace);
+        searchBox.addEventListener("keydown", (e) => { if (e.key === "Enter") searchPlace(); });
     </script>
 </body>
 </html>

@@ -1,17 +1,16 @@
 import re
-from pathlib import Path
-
 import bcrypt
 import firebase_admin
+import requests
+import secrets
+
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from firebase_admin import credentials, firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 from pydantic import BaseModel, Field
 from fastapi.staticfiles import StaticFiles
-
-import secrets
 from datetime import datetime, timedelta, timezone
-
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from threading import Thread
@@ -328,6 +327,56 @@ MAPS_KEY_FILE = Path(__file__).parent.parent / "API KEYS AND DB SETUP" / "Google
 @app.get("/maps-key")
 def maps_key():
     return {"key": MAPS_KEY_FILE.read_text(encoding="utf-8-sig").strip()}
+
+ILMU_KEY_FILE = MAPS_KEY_FILE.parent / "ilmuAi api key.txt"
+
+@app.get("/search")
+def search(q: str, username: str = Depends(current_user)):
+    # Get the active faculties from Firestore
+    places = {}
+    for doc in db.collection("Faculty").stream():
+        data = doc.to_dict()
+        if data.get("FacultyStatus") == "Active":
+            places[doc.id] = data.get("FacultyName", "")
+
+    place_list = "\n".join(f"{code} = {name}" for code, name in places.items())
+
+    rules = (
+        "You match a UiTM student's search to one place. "
+        "The search can be Malay, English, slang or have typos.\n"
+        "If the search is exactly a code from the list, use that code. "
+        "Otherwise, work out what the words mean and compare them with the place NAMES, "
+        "not with codes that only look similar.\n"
+        "Students shorten words: f = fakulti, komp or comp = komputer, "
+        "mekanikal or mech = mekanikal, undang2 or law = undang-undang, "
+        "lukis or art = seni lukis, sukan or sport = sukan.\n"
+        "Example: 'fkomp' means fakulti komputer, so choose the place with Komputer in its name.\n"
+        "Reply with only the code from this list, nothing else. "
+        "If you are not sure, reply: unsure\n\n" + place_list
+    )
+
+    answer = requests.post(
+        "https://api.ilmu.ai/v1/chat/completions",
+        headers={"Authorization": "Bearer " + ILMU_KEY_FILE.read_text(encoding="utf-8-sig").strip()},
+        json={
+            "model": "nemo-super",
+            "messages": [
+                {"role": "system", "content": rules},
+                {"role": "user", "content": q},
+            ],
+            "temperature": 0,
+        },
+        timeout=30,
+    )
+    if answer.status_code != 200:
+        return {"error": answer.status_code, "message": answer.text}
+
+    reply = (answer.json()["choices"][0]["message"]["content"] or "").strip().lower()
+
+    if reply not in places:
+        return {"found": None}
+    data = db.collection("Faculty").document(reply).get().to_dict()
+    return {"found": reply, "name": data.get("FacultyName"), "lat": data.get("lat"), "lng": data.get("lng")}
 
 # Show the website pages. Keep this at the bottom of the file.
 PAGES = Path(__file__).resolve().parent.parent / "smartcommute"
