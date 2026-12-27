@@ -14,14 +14,8 @@ Built as a group project for **CSC577 Software Engineering: Theories and Princip
 - Cost and time comparison table
 - Personal buffer time based on home type (high rise, flat or landed)
 - Profile settings for home location, faculty and buffer
-- Hourly *estimated* congestion chart for each campus gate
+- Hourly *sample data* congestion chart for each campus gate
 - Admin dashboard for faculties, gates and shuttle stops
-
-## Coming next
-
-- [ ] Rouuting with Google Maps
-- [ ] Searchbar Integrated with LLM for bi-language
-
 
 ## Built with
 
