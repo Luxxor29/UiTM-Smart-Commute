@@ -50,16 +50,21 @@
             </div>
         </div>
 
-        <div class="flex items-center space-x-3 text-xs md:text-sm">
+        <div class="flex items-center space-x-3 max-sm:space-x-2 text-xs md:text-sm">
+            <!-- Malay and English -->
+            <div class="flex max-sm:flex-col shrink-0">
+                <button type="button" data-lang="ms" aria-label="Bahasa Melayu" class="p-0.5 opacity-40 aria-pressed:opacity-100"><img src="img/my.svg" alt="" class="w-6 h-4 object-cover rounded-sm"></button>
+                <button type="button" data-lang="en" aria-label="English" class="p-0.5 opacity-40 aria-pressed:opacity-100"><img src="img/gb.svg" alt="" class="w-6 h-4 object-cover rounded-sm"></button>
+            </div>
             <!-- Header Congestion Chart Toggle Button -->
             <button onclick="toggleCongestionModal()" 
                     class="flex items-center space-x-1.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-xl transition duration-150 shadow-sm">
-                <i class="fa-solid fa-chart-column text-slate-950"></i>
-                <span>Congestion Chart</span>
+                <i class="fa-solid fa-chart-column text-slate-950 max-sm:!hidden"></i>
+                <span data-t="congestionChart">Congestion Chart</span>
             </button>
 
             <!-- Way back to the dashboard, shown to admins only -->
-            <a id="admin-link" href="admin.html" title="Admin dashboard" class="hidden items-center space-x-2 bg-indigo-950/60 px-3 py-1.5 rounded-xl border border-indigo-700/50">
+            <a id="admin-link" href="admin.html" title="Admin dashboard" data-t-title="dashboard" class="hidden items-center space-x-2 bg-indigo-950/60 px-3 py-1.5 rounded-xl border border-indigo-700/50">
                 <i class="fa-solid fa-user-shield text-amber-400"></i>
                 <span class="hidden sm:inline">Admin</span>
             </a>
@@ -67,7 +72,7 @@
             <!-- Buffer Settings Badge -->
             <a data-buffer href="settings.html" class="hidden md:flex items-center space-x-2 bg-indigo-950/60 px-3 py-1.5 rounded-xl border border-indigo-700/50">
                 <i class="fa-solid fa-gear text-amber-400"></i>
-                <span>Buffer: <strong class="text-amber-300" id="current-buffer-display"></strong></span>
+                <span><span data-t="buffer">Buffer</span>: <strong class="text-amber-300" id="current-buffer-display"></strong></span>
             </a>
 
             <!-- Student Profile Avatar -->
@@ -83,29 +88,29 @@
         <!-- Google Maps goes in here -->
         <div id="map" class="bg-slate-200 text-slate-500 flex flex-col items-center justify-center gap-2">
             <i class="fa-solid fa-map-location-dot text-4xl"></i>
-            <p class="text-sm font-semibold">Google Maps coming soon</p>
+            <p class="text-sm font-semibold" data-t="loadingMap">Loading the map...</p>
         </div>
 
         <!-- Top Floating Prompt Box (LLM Translator Input) -->
         <div class="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 w-11/12 max-w-xl">
             <div class="bg-white/95 backdrop-blur-md p-2.5 rounded-full shadow-lg border border-slate-200 flex items-center space-x-3 transition-all duration-200 focus-within:ring-2 focus-within:ring-indigo-500">
                 <div class="relative">
-                    <a href="settings.html" title="Account settings"><span class="user-avatar w-10 h-10 rounded-full bg-purple-100 bg-cover bg-center border-2 border-indigo-600 text-purple-800 font-bold flex items-center justify-center shrink-0"></span></a>
+                    <a href="settings.html" title="Account settings" data-t-title="settingsLink"><span class="user-avatar w-10 h-10 rounded-full bg-purple-100 bg-cover bg-center border-2 border-indigo-600 text-purple-800 font-bold flex items-center justify-center shrink-0"></span></a>
                     <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
                 </div>
                 <div class="flex-1 relative">
                     <input type="text" id="ai-prompt-input" 
                            class="w-full bg-transparent text-slate-800 font-medium placeholder-slate-400 focus:outline-none text-sm md:text-base pr-8"
-                           placeholder="Search or explain to SmartCommute...">
+                           placeholder="Search or explain to SmartCommute..." data-t-placeholder="searchHint">
                 </div>
-                <button id="search-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2.5 rounded-full w-10 h-10 flex items-center justify-center shadow transition shrink-0">
+                <button id="search-btn" aria-label="Search" data-t-aria-label="searchButton" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2.5 rounded-full w-10 h-10 flex items-center justify-center shadow transition shrink-0">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                 </button>
             </div>
             <!-- Dynamic AI Translation Badge -->
             <div id="destination-badge" class="mt-2 text-center">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-amber-300 backdrop-blur-md shadow-sm border border-slate-700/50">
-                    <i class="fa-solid fa-brain text-amber-400"></i> Default Destination: <strong class="text-white" id="destination-name"></strong>
+                    <i class="fa-solid fa-brain text-amber-400"></i> <span><span data-t="defaultDestination">Default Destination</span>: <strong class="text-white" id="destination-name"></strong></span>
                 </span>
             </div>
         </div>
@@ -114,13 +119,13 @@
         <!-- Shown until home, location type and faculty are set -->
         <a id="setup-prompt" href="settings.html" class="hidden absolute top-28 left-1/2 -translate-x-1/2 z-10 w-11/12 max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-4 items-center gap-3 hover:border-indigo-400">
             <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-house-user"></i></span>
-            <span class="text-sm text-slate-600"><strong class="block text-slate-900">Set up your commute</strong>Add your home location, location type and faculty to see your route and times.</span>
+            <span class="text-sm text-slate-600"><strong class="block text-slate-900" data-t="setupTitle">Set up your commute</strong><span data-t="setupText">Add your home location, location type and faculty to see your route and times.</span></span>
             <i class="fa-solid fa-arrow-right text-indigo-600 ml-auto"></i>
         </a>
 
         <!-- Opens the commute sidebar -->
         <button id="open-commute-btn" onclick="toggleCommutePanel()" class="absolute top-24 max-sm:top-32 right-4 md:right-6 z-10 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 transition">
-            <i class="fa-solid fa-route"></i> Commute Options
+            <i class="fa-solid fa-route"></i> <span data-t="commuteOptions">Commute Options</span>
         </button>
 
         <div id="commute-panel" class="hidden absolute top-24 max-sm:top-32 right-4 left-4 md:left-auto md:right-6 z-10 md:w-96 max-h-[calc(100vh-210px)] md:max-h-[calc(100vh-285px)] flex-col">
@@ -129,30 +134,30 @@
                 <!-- Timing Header & Mode Switcher -->
                 <div class="p-4 bg-slate-50 border-b border-slate-200">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Commute Strategy</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500" data-t="commuteStrategy">Commute Strategy</span>
                         <!-- Buffer Settings Badge -->
-                        <span data-buffer class="inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 font-semibold px-2 py-0.5 rounded border border-indigo-200" title="Buffer pre-set in your profile settings">
-                            <i class="fa-solid fa-clock-rotate-left"></i> +<span id="buffer-val"></span>m Buffer Active
+                        <span data-buffer class="inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 font-semibold px-2 py-0.5 rounded border border-indigo-200" title="Buffer pre-set in your profile settings" data-t-title="bufferTitle">
+                            <i class="fa-solid fa-clock-rotate-left"></i> <span>+<span id="buffer-val"></span><span data-t="bufferActive">m Buffer Active</span></span>
                         </span>
-                        <button onclick="toggleCommutePanel()" aria-label="Close commute options" class="w-7 h-7 rounded-full hover:bg-slate-200 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+                        <button onclick="toggleCommutePanel()" aria-label="Close commute options" data-t-aria-label="closeOptions" class="w-7 h-7 rounded-full hover:bg-slate-200 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
                     </div>
 
                     <!-- Depart Now vs Arrive By Toggle Buttons -->
                     <div class="grid grid-cols-2 gap-1 bg-slate-200 p-1 rounded-xl">
                         <button id="btn-mode-depart" onclick="setTimingMode('depart')" 
                                 class="py-2 px-3 text-xs font-bold rounded-lg transition-all duration-150 bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-paper-plane"></i> Depart Now
+                            <i class="fa-solid fa-paper-plane"></i> <span data-t="departNow">Depart Now</span>
                         </button>
                         <button id="btn-mode-arrive" onclick="setTimingMode('arrive')" 
                                 class="py-2 px-3 text-xs font-bold rounded-lg transition-all duration-150 text-slate-700 hover:bg-slate-300 flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-bullseye"></i> Arrive By
+                            <i class="fa-solid fa-bullseye"></i> <span data-t="arriveBy">Arrive By</span>
                         </button>
                     </div>
 
                     <!-- Arrive By Time Picker (Conditional display) -->
                     <div id="arrive-time-container" class="mt-3 hidden bg-indigo-50/80 p-2.5 rounded-xl border border-indigo-100">
                         <div class="flex items-center justify-between">
-                            <label for="target-time-input" class="text-xs font-semibold text-indigo-900">Target Class Arrival Time:</label>
+                            <label for="target-time-input" data-t="targetTime" class="text-xs font-semibold text-indigo-900">Target Class Arrival Time:</label>
                             <input type="time" id="target-time-input"
                                    onchange="pickTargetTime(this.value)" 
                                    class="bg-white border border-indigo-200 rounded-lg px-2 py-1 text-xs font-bold text-indigo-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
@@ -166,14 +171,14 @@
                         <i id="traffic-icon" class="fa-solid fa-triangle-exclamation text-amber-600"></i> <span id="traffic-banner"></span>
                     </span>
                     <span class="text-[11px] font-bold text-indigo-700 underline flex items-center gap-1">
-                        View Gates Chart <i class="fa-solid fa-arrow-right"></i>
+                        <span data-t="viewChart">View Gates Chart</span> <i class="fa-solid fa-arrow-right"></i>
                     </span>
                 </div>
 
                 <!-- Opens the comparison table popup -->
                 <div class="px-3 pt-3">
                     <button onclick="toggleCompareModal()" class="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs py-2.5 rounded-xl shadow-sm transition">
-                        <i class="fa-solid fa-table-list mr-1"></i> Compare Cost &amp; Time
+                        <i class="fa-solid fa-table-list mr-1"></i> <span data-t="compare">Compare Cost &amp; Time</span>
                     </button>
                 </div>
 
@@ -189,7 +194,7 @@
                                     <i class="fa-solid fa-motorcycle"></i>
                                 </div>
                                 <div>
-                                    <h4 class="font-bold text-slate-800 text-sm">Motorcycle</h4>
+                                    <h4 class="font-bold text-slate-800 text-sm" data-t="moto">Motorcycle</h4>
                                     <span id="badge-moto" class="text-[11px] text-emerald-600 font-semibold bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200"></span>
                                 </div>
                             </div>
@@ -219,7 +224,7 @@
                                     <i class="fa-solid fa-car"></i>
                                 </div>
                                 <div>
-                                    <h4 class="font-bold text-slate-800 text-sm">Car</h4>
+                                    <h4 class="font-bold text-slate-800 text-sm" data-t="car">Car</h4>
                                     <span id="badge-car" class="text-[11px] text-amber-600 font-semibold bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200"></span>
                                 </div>
                             </div>
@@ -249,7 +254,7 @@
                                     <i id="bus-icon" class="fa-solid fa-bus"></i>
                                 </div>
                                 <div>
-                                    <h4 class="font-bold text-slate-800 text-sm">Public Transport</h4>
+                                    <h4 class="font-bold text-slate-800 text-sm" data-t="bus">Public Transport</h4>
                                     <span id="bus-line" class="hidden text-[11px] text-purple-600 font-semibold bg-purple-50 px-1.5 py-0.2 rounded border border-purple-200"></span>
                                     <span id="badge-bus" class="text-[11px] text-purple-600 font-semibold bg-purple-50 px-1.5 py-0.2 rounded border border-purple-200"></span>
                                 </div>
@@ -286,23 +291,23 @@
                         <i class="fa-solid fa-building-user"></i>
                     </div>
                     <div>
-                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Origin Type</span>
-                        <span class="font-bold text-xs md:text-sm text-slate-800">Location : <strong class="text-indigo-900" id="sticky-location"></strong></span>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block" data-t="originType">Origin Type</span>
+                        <span class="font-bold text-xs md:text-sm text-slate-800"><span data-t="location">Location</span> : <strong class="text-indigo-900" id="sticky-location"></strong></span>
                     </div>
                 </div>
 
                 <div class="h-8 w-px bg-slate-300 hidden sm:block"></div>
 
                 <!-- Pill item 2: Congestion (CLICKABLE to launch Congestion Chart Modal) -->
-                <div onclick="toggleCongestionModal()" title="Click to view gate congestion analytics" 
+                <div onclick="toggleCongestionModal()" title="Click to view gate congestion analytics" data-t-title="trafficHint" 
                      class="flex items-center space-x-2 whitespace-nowrap sm:flex-1 sm:justify-center cursor-pointer hover:bg-amber-100/70 p-1 max-sm:p-0 rounded-xl transition group">
                     <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center text-red-600 group-hover:scale-105 transition">
                         <i class="fa-solid fa-traffic-light"></i>
                     </div>
                     <div>
-                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Traffic Status</span>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block" data-t="trafficTitle">Traffic Status</span>
                         <span class="font-bold text-xs md:text-sm text-slate-800 flex items-center gap-1">
-                            Congestion : <strong id="traffic-status"></strong>
+                            <span><span data-t="congestion">Congestion</span> :</span> <strong id="traffic-status"></strong>
                             <i class="fa-solid fa-chart-column text-indigo-600 text-xs ml-1 group-hover:translate-x-0.5 transition"></i>
                         </span>
                     </div>
@@ -316,8 +321,8 @@
                         <i class="fa-solid fa-graduation-cap"></i>
                     </div>
                     <div>
-                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Destination</span>
-                        <span class="font-bold text-xs md:text-sm text-slate-800">Faculty : <strong class="text-indigo-900" id="sticky-faculty"></strong></span>
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block" data-t="destination">Destination</span>
+                        <span class="font-bold text-xs md:text-sm text-slate-800"><span data-t="faculty">Faculty</span> : <strong class="text-indigo-900" id="sticky-faculty"></strong></span>
                     </div>
                 </div>
 
@@ -325,8 +330,8 @@
                 <div id="eta-box" class="bg-amber-200/80 px-4 py-2 rounded-xl border border-amber-300 flex items-center space-x-2 ml-auto max-sm:mx-auto max-sm:py-1">
                     <i class="fa-solid fa-clock text-amber-900 text-base"></i>
                     <div>
-                        <span class="text-[10px] uppercase font-bold text-amber-900/70 block">Selected Mode ETA</span>
-                        <span class="font-black text-sm md:text-base text-slate-900" id="sticky-eta-display">ETA To Faculty : 20 min</span>
+                        <span class="text-[10px] uppercase font-bold text-amber-900/70 block" data-t="etaTitle">Selected Mode ETA</span>
+                        <span class="font-black text-sm md:text-base text-slate-900" id="sticky-eta-display"></span>
                     </div>
                 </div>
 
@@ -343,24 +348,24 @@
                         <i class="fa-solid fa-table-list text-lg"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-base md:text-lg">Commute Modes Comparison</h3>
-                        <p class="text-xs text-slate-300">Cost and time taken for each mode</p>
+                        <h3 class="font-bold text-base md:text-lg" data-t="compareTitle">Commute Modes Comparison</h3>
+                        <p class="text-xs text-slate-300" data-t="compareText">Cost and time taken for each mode</p>
                     </div>
                 </div>
-                <button onclick="toggleCompareModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-indigo-950/80 hover:bg-indigo-900 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <button onclick="toggleCompareModal()" aria-label="Close" data-t-aria-label="close" class="w-8 h-8 rounded-full bg-indigo-950/80 hover:bg-indigo-900 text-slate-300 hover:text-white flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div class="p-6 max-sm:p-3 overflow-auto custom-scrollbar bg-slate-50">
-                <table class="w-full text-sm max-sm:text-[11px] max-sm:[&_td]:p-1.5 max-sm:[&_td]:whitespace-normal max-sm:[&_th]:p-1.5 max-sm:[&_th]:text-[10px] text-center bg-white border border-slate-200">
+            <div class="p-6 max-sm:p-2 overflow-auto custom-scrollbar bg-slate-50">
+                <table class="w-full text-sm max-sm:text-[11px] max-sm:[&_td]:p-1 max-sm:[&_td]:whitespace-normal max-sm:[&_th]:p-1 max-sm:[&_th]:text-[9px] text-center bg-white border border-slate-200">
                     <thead class="bg-slate-100 text-xs uppercase text-slate-500">
                         <tr>
-                            <th class="p-3 text-left">Mode</th>
-                            <th class="p-3">Cost</th>
-                            <th class="p-3">Time Taken</th>
-                            <th class="p-3">Base Minute</th>
-                            <th data-buffer class="p-3">Buffer Minute</th>
-                            <th class="p-3">Total Minute</th>
+                            <th class="p-3 text-left" data-t="mode">Mode</th>
+                            <th class="p-3" data-t="cost">Cost</th>
+                            <th class="p-3" data-t="timeTaken">Time Taken</th>
+                            <th class="p-3" data-t="baseMinute">Base Minute</th>
+                            <th data-buffer class="p-3" data-t="bufferMinute">Buffer Minute</th>
+                            <th class="p-3" data-t="totalMinute">Total Minute</th>
                         </tr>
                     </thead>
                     <tbody id="compare-table-body"></tbody>
@@ -368,7 +373,7 @@
             </div>
             <div class="bg-slate-100 px-6 py-3 border-t border-slate-200 flex justify-end">
                 <button onclick="toggleCompareModal()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition shadow">
-                    Close Table
+                    <span data-t="closeTable">Close Table</span>
                 </button>
             </div>
         </div>
@@ -385,8 +390,8 @@
                         <i class="fa-solid fa-torii-gate text-lg"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-base md:text-lg text-white">UiTM Shah Alam Gate Congestion Chart</h3>
-                        <p class="text-xs text-slate-300">Typical Gate Congestion by Hour (sample data)</p>
+                        <h3 class="font-bold text-base md:text-lg text-white" data-t="chartTitle">UiTM Shah Alam Gate Congestion Chart</h3>
+                        <p class="text-xs text-slate-300" data-t="chartText">Typical Gate Congestion by Hour (sample data)</p>
                     </div>
                 </div>
                 <button onclick="toggleCongestionModal()" class="w-8 h-8 rounded-full bg-indigo-950/80 hover:bg-indigo-900 text-slate-300 hover:text-white flex items-center justify-center transition">
@@ -399,31 +404,31 @@
                 
                 <!-- 3 UiTM Gates Selection Bar -->
                 <div>
-                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Select Campus Access Gate:</label>
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2" data-t="selectGate">Select Campus Access Gate:</label>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         
                         <!-- Gate 1: Main Gate (Seksyen 2 Roundabout) -->
                         <button onclick="updateCongestionZone('main_gate')" id="btn-zone-main_gate" 
                                 class="p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-950 font-bold text-xs flex flex-col items-start gap-1 transition shadow-sm">
-                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-indigo-600"></i> Main Gate (Seksyen 2)</span>
-                            <span class="text-[10px] font-normal text-slate-500">Persiaran Dato' Menteri Roundabout</span>
-                            <span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-semibold mt-0.5">Open 24/7</span>
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-indigo-600"></i> <span data-t="name_main_gate">Main Gate (Seksyen 2)</span></span>
+                            <span class="text-[10px] font-normal text-slate-500" data-t="place_main_gate">Persiaran Dato' Menteri Roundabout</span>
+                            <span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-semibold mt-0.5" data-t="open247">Open 24/7</span>
                         </button>
 
                         <!-- Gate 2: Back Gate (Seksyen 7 / UNISEL) -->
                         <button onclick="updateCongestionZone('back_gate')" id="btn-zone-back_gate" 
                                 class="p-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs flex flex-col items-start gap-1 transition hover:border-indigo-300">
-                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-right-to-bracket text-blue-600"></i> Back Gate (Seksyen 7)</span>
-                            <span class="text-[10px] font-normal text-slate-500">Near UNISEL / Commercial Hub</span>
-                            <span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-semibold mt-0.5">Open 24/7</span>
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-right-to-bracket text-blue-600"></i> <span data-t="name_back_gate">Back Gate (Seksyen 7)</span></span>
+                            <span class="text-[10px] font-normal text-slate-500" data-t="place_back_gate">Near UNISEL / Commercial Hub</span>
+                            <span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-semibold mt-0.5" data-t="open247">Open 24/7</span>
                         </button>
 
                         <!-- Gate 3: Hotel UiTM Gate (Seksyen 6 / Pintu 3) -->
                         <button onclick="updateCongestionZone('hotel_gate')" id="btn-zone-hotel_gate" 
                                 class="p-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs flex flex-col items-start gap-1 transition hover:border-indigo-300">
-                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-hotel text-amber-600"></i> Hotel UiTM Gate (Pintu 3)</span>
-                            <span class="text-[10px] font-normal text-slate-500">Seksyen 6 Access Road</span>
-                            <span class="text-[9px] bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-semibold mt-0.5">Restricted Hours ⚠️</span>
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-hotel text-amber-600"></i> <span data-t="name_hotel_gate">Hotel UiTM Gate (Pintu 3)</span></span>
+                            <span class="text-[10px] font-normal text-slate-500" data-t="place_hotel_gate">Seksyen 6 Access Road</span>
+                            <span class="text-[9px] bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-semibold mt-0.5" data-t="restricted">Restricted Hours ⚠️</span>
                         </button>
                     </div>
                 </div>
@@ -433,10 +438,10 @@
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-clock text-amber-600 text-sm"></i>
                         <div>
-                            <strong>Pintu 3 Operating Schedule:</strong> Open Mon–Fri during peak hours: <strong>06:30 AM – 09:00 AM</strong> & <strong>04:30 PM – 07:00 PM</strong>.
+                            <strong data-t="scheduleTitle">Pintu 3 Operating Schedule:</strong> <span data-t="scheduleText">Open Mon–Fri during peak hours:</span> <strong>06:30 AM – 09:00 AM</strong> & <strong>04:30 PM – 07:00 PM</strong>.
                         </div>
                     </div>
-                    <span class="bg-amber-200 text-amber-950 font-extrabold px-2 py-0.5 rounded text-[10px]">CLOSED NOW</span>
+                    <span class="bg-amber-200 text-amber-950 font-extrabold px-2 py-0.5 rounded text-[10px]" data-t="closedNow">CLOSED NOW</span>
                 </div>
 
                 <!-- Main Chart Container -->
@@ -444,7 +449,7 @@
                     <div class="flex justify-between items-center">
                         <div>
                             <h4 class="font-bold text-sm text-slate-800" id="chart-title">Main Gate (Seksyen 2 Roundabout) — Hourly Congestion Index</h4>
-                            <p class="text-xs text-slate-500">Scale of 1 (Smooth) to 10 (Severe Queue)</p>
+                            <p class="text-xs text-slate-500" data-t="scale">Scale of 1 (Smooth) to 10 (Severe Queue)</p>
                         </div>
                         <span id="chart-peak-badge" class="text-xs font-semibold bg-red-50 text-red-700 px-2.5 py-1 rounded-lg border border-red-200 flex items-center gap-1">
                             <i class="fa-solid fa-fire text-red-500"></i> Peak: 07:30 - 08:30 AM
@@ -460,15 +465,15 @@
                     <div class="flex justify-center items-center space-x-6 text-xs pt-2 border-t border-slate-100">
                         <div class="flex items-center space-x-1.5">
                             <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-                            <span class="text-slate-600">Low (0 - 3)</span>
+                            <span class="text-slate-600" data-t="legendLow">Low (0 - 3)</span>
                         </div>
                         <div class="flex items-center space-x-1.5">
                             <span class="w-3 h-3 rounded-full bg-amber-500"></span>
-                            <span class="text-slate-600">Moderate (4 - 6)</span>
+                            <span class="text-slate-600" data-t="legendModerate">Moderate (4 - 6)</span>
                         </div>
                         <div class="flex items-center space-x-1.5">
                             <span class="w-3 h-3 rounded-full bg-red-500"></span>
-                            <span class="text-slate-600">Peak Rush (7 - 10)</span>
+                            <span class="text-slate-600" data-t="legendPeak">Peak Rush (7 - 10)</span>
                         </div>
                     </div>
                 </div>
@@ -479,7 +484,7 @@
                         <i class="fa-solid fa-lightbulb text-base"></i>
                     </div>
                     <div class="space-y-1">
-                        <strong class="font-bold block text-slate-900">Smart Commute Advice for this Gate:</strong>
+                        <strong class="font-bold block text-slate-900" data-t="adviceTitle">Smart Commute Advice for this Gate:</strong>
                         <p id="zone-advice-text" class="text-slate-700 leading-relaxed">
                             Main Gate experiences heavy queueing from Persiaran Dato' Menteri roundabout during morning lectures (07:30 AM – 08:30 AM). Consider using the Back Gate via Seksyen 7 if coming from off-campus housing.
                         </p>
@@ -491,7 +496,7 @@
             <!-- Modal Footer -->
             <div class="bg-slate-100 px-6 py-3 border-t border-slate-200 flex justify-end">
                 <button onclick="toggleCongestionModal()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs transition shadow">
-                    Close Chart
+                    <span data-t="closeChart">Close Chart</span>
                 </button>
             </div>
 
@@ -508,39 +513,18 @@
             selectedMode: 'moto',
             currentZone: 'main_gate',
             modes: {
-                moto: { name: 'Motorcycle', baseTravel: 10, cost: 'RM0.50', icon: 'fa-motorcycle text-emerald-600' },
-                car: { name: 'Car', baseTravel: 25, cost: 'RM4-6', icon: 'fa-car text-blue-600' },
-                bus: { name: 'Public Transport', baseTravel: 40, cost: 'RM1', icon: 'fa-bus text-purple-600' }
+                moto: { baseTravel: 10, cost: 'RM0.50', icon: 'fa-motorcycle text-emerald-600' },
+                car: { baseTravel: 25, cost: 'RM4-6', icon: 'fa-car text-blue-600' },
+                bus: { baseTravel: 40, cost: 'RM1', icon: 'fa-bus text-purple-600' }
             }
         };
 
-        // The words for each gate. The hourly numbers (data) come from Firestore, see loadGates()
+        // The hourly numbers (data) come from Firestore, see loadGates(). The words are in js/lang.js
         let gatesLoaded = false;
         const gateData = {
-            main_gate: {
-                title: "Main Gate (Seksyen 2 Roundabout) — Hourly Congestion Index",
-                code: 'GATE-01',
-                data: null,
-                peakBadge: "<i class='fa-solid fa-fire text-red-500'></i> Peak: 07:30 - 08:30 AM",
-                showBanner: false,
-                advice: "Main Gate experiences heavy vehicle queuing from Persiaran Dato' Menteri roundabout during morning lectures (07:30 AM – 08:30 AM). Consider using the Back Gate via Seksyen 7 if coming from off-campus housing."
-            },
-            back_gate: {
-                title: "Back Gate (Seksyen 7 / UNISEL Access) — Hourly Congestion Index",
-                code: 'GATE-02',
-                data: null,
-                peakBadge: "<i class='fa-solid fa-fire text-red-500'></i> Peak: 07:45 - 08:45 AM",
-                showBanner: false,
-                advice: "This gate serves high volume of student motorcycles and cars coming from Seksyen 7 (Kristal/Plumbum/Suria). Traffic spikes sharply at 07:50 AM."
-            },
-            hotel_gate: {
-                title: "Hotel UiTM Gate (Seksyen 6 / Pintu 3) — Hourly Congestion Index",
-                code: 'GATE-03',
-                data: null,
-                peakBadge: "<i class='fa-solid fa-clock text-amber-500'></i> Open: 06:30-09:00 & 16:30-19:00",
-                showBanner: true,
-                advice: "Pintu 3 operates on a restricted schedule (06:30 AM – 09:00 AM & 04:30 PM – 07:00 PM weekdays). It is currently <strong>CLOSED</strong> outside these windows. Plan route via Main Gate or Back Gate instead."
-            }
+            main_gate: { code: 'GATE-01', data: null, icon: 'fa-fire text-red-500', showBanner: false },
+            back_gate: { code: 'GATE-02', data: null, icon: 'fa-fire text-red-500', showBanner: false },
+            hotel_gate: { code: 'GATE-03', data: null, icon: 'fa-clock text-amber-500', showBanner: true }
         };
 
         // Gets the hourly numbers from Firestore, then updates the chart and the traffic status
@@ -571,7 +555,7 @@
                 data: {
                     labels: hoursLabels,
                     datasets: [{
-                        label: 'Congestion Level (1-10)',
+                        label: t('chartLabel'),
                         data: currentData,
                         backgroundColor: backgroundColors,
                         borderRadius: 6,
@@ -587,11 +571,11 @@
                             callbacks: {
                                 label: function(context) {
                                     const val = context.raw;
-                                    if(val === 0) return "Gate Closed";
-                                    let status = "Low Traffic";
-                                    if(val >= 7) status = "Severe Peak Queue";
-                                    else if(val >= 4) status = "Moderate Queue";
-                                    return `Level ${val}/10 (${status})`;
+                                    if(val === 0) return t('gateClosed');
+                                    let status = t('queueLow');
+                                    if(val >= 7) status = t('queuePeak');
+                                    else if(val >= 4) status = t('queueModerate');
+                                    return `${t('chartLevel', val)} (${status})`;
                                 }
                             }
                         }
@@ -623,9 +607,10 @@
             });
 
             const gate = gateData[zoneKey];
-            document.getElementById('chart-title').innerText = gate.title;
-            document.getElementById('chart-peak-badge').innerHTML = gate.data || !gatesLoaded ? gate.peakBadge : 'No data for this gate';
-            document.getElementById('zone-advice-text').innerHTML = gate.advice;
+            document.getElementById('chart-title').innerText = t('title_' + zoneKey);
+            document.getElementById('chart-peak-badge').innerHTML =
+                gate.data || !gatesLoaded ? `<i class="fa-solid ${gate.icon}"></i> ${t('peak_' + zoneKey)}` : t('noGateData');
+            document.getElementById('zone-advice-text').innerHTML = t('advice_' + zoneKey);
 
             const banner = document.getElementById('gate-hours-banner');
             if (gate.showBanner) {
@@ -657,19 +642,22 @@
 
         // Fills the comparison table from appState, so it always matches the cards
         function toggleCompareModal() {
+            fillCompareTable();
+            const modal = document.getElementById('compare-modal');
+            ['opacity-0', 'pointer-events-none'].forEach(c => modal.classList.toggle(c));
+        }
+
+        function fillCompareTable() {
             document.getElementById('compare-table-body').innerHTML = Object.entries(appState.modes).map(([key, mode]) => `
                 <tr class="border-t border-slate-200 ${key === appState.selectedMode ? 'bg-indigo-50' : ''}">
-                    <td class="p-3 text-left font-bold text-slate-800"><i class="fa-solid ${mode.icon} w-6"></i> ${mode.name}${mode.line ? `<span class="block text-[11px] font-semibold text-purple-600">${mode.line}</span>` : ''}</td>
-                    <td class="p-3 font-semibold">${mode.cost}${mode.cost === 'Free' ? '<span class="block text-[10px] font-normal text-slate-500">for Malaysians</span>' : ''}</td>
-                    <td class="p-3 whitespace-nowrap">${mode.tooLate ? `Can't arrive by ${document.getElementById(`val-arrive-${key}`).innerText}` : `${document.getElementById(`val-leave-${key}`).innerText} - ${document.getElementById(`val-arrive-${key}`).innerText}`}</td>
+                    <td class="p-3 text-left font-bold text-slate-800"><i class="fa-solid ${mode.icon} w-6"></i> ${t(key)}${mode.line ? `<span class="block text-[11px] font-semibold text-purple-600">${mode.line}</span>` : ''}</td>
+                    <td class="p-3 font-semibold">${t(mode.cost) ?? mode.cost}${mode.cost === 'free' ? `<span class="block text-[10px] font-normal text-slate-500">${t('freeNote')}</span>` : ''}</td>
+                    <td class="p-3 whitespace-nowrap">${mode.tooLate ? t('cantArriveBy', document.getElementById(`val-arrive-${key}`).innerText) : `${document.getElementById(`val-leave-${key}`).innerText} - ${document.getElementById(`val-arrive-${key}`).innerText}`}</td>
                     <td class="p-3">${mode.noRoute ? '-' : mode.baseTravel}</td>
                     <td data-buffer class="p-3">+${appState.safetyBuffer}</td>
                     <td class="p-3 font-extrabold text-indigo-900">${mode.noRoute ? '-' : mode.baseTravel + appState.safetyBuffer}</td>
                 </tr>`).join('');
             SC.hideBufferForAdmin(account);
-
-            const modal = document.getElementById('compare-modal');
-            ['opacity-0', 'pointer-events-none'].forEach(c => modal.classList.toggle(c));
         }
 
         function toggleCongestionModal() {
@@ -732,29 +720,28 @@
 
         function showTraffic() {
             const traffic = trafficNow();
-            const words = { Peak: 'Peak Hour Traffic Active', Loading: 'Loading traffic', 'No data': 'No traffic data' };
-            document.getElementById('traffic-banner').innerText = `${words[traffic] ?? `${traffic} Traffic`} (${formatTime(new Date())})`;
+            document.getElementById('traffic-banner').innerText = `${t('banner_' + traffic)} (${formatTime(new Date())})`;
             document.getElementById('traffic-icon').classList.toggle('animate-pulse', traffic === 'Peak');
             const status = document.getElementById('traffic-status');
-            status.innerText = traffic;
+            status.innerText = t('level_' + traffic);
             status.className = { Peak: 'text-red-600', Moderate: 'text-amber-600', Low: 'text-emerald-600' }[traffic] ?? 'text-slate-500';
         }
 
         // Puts "Fastest" and "Cheapest" on the cards that really are, and hides empty badges
         function showBadges() {
             const modes = Object.entries(appState.modes).filter(([, mode]) => !mode.noRoute);
-            const price = (mode) => mode.cost === 'Free' ? 0
-                : parseFloat(mode.cost.replace('RM', '')) || Infinity; // "Fare varies" is never the cheapest
+            const price = (mode) => mode.cost === 'free' ? 0
+                : parseFloat(mode.cost.replace('RM', '')) || Infinity; // fareVaries is never the cheapest
             const fastest = Math.min(...modes.map(([, mode]) => mode.baseTravel));
             const cheapest = Math.min(...modes.map(([, mode]) => price(mode)));
 
             Object.entries(appState.modes).forEach(([key, mode]) => {
                 const words = [];
-                if (mode.noRoute) words.push('No route found');
+                if (mode.noRoute) words.push(t('noRoute'));
                 else {
-                    if (mode.baseTravel === fastest) words.push('Fastest');
-                    if (price(mode) === cheapest) words.push('Cheapest');
-                    if (key === 'car' && trafficNow() === 'Peak') words.push('Peak Congestion');
+                    if (mode.baseTravel === fastest) words.push(t('fastest'));
+                    if (price(mode) === cheapest) words.push(t('cheapest'));
+                    if (key === 'car' && trafficNow() === 'Peak') words.push(t('peakCongestion'));
                 }
                 const badge = document.getElementById(`badge-${key}`);
                 badge.innerText = words.join(' & ');
@@ -799,12 +786,12 @@
                 modeData.tooLate = appState.timingMode === 'arrive' && arriveDate > target;
 
                 if (appState.timingMode === 'depart') {
-                    document.getElementById(`lbl-leave-${modeKey}`).innerText = "LEAVE NOW AT";
-                    document.getElementById(`lbl-arrive-${modeKey}`).innerText = "EST. ARRIVAL";
+                    document.getElementById(`lbl-leave-${modeKey}`).innerText = t('leaveNowAt');
+                    document.getElementById(`lbl-arrive-${modeKey}`).innerText = t('estArrival');
 
                     if (leaveDate > now) {
                         document.getElementById(`lbl-leave-${modeKey}`).innerText =
-                            leaveDate.getDate() === now.getDate() ? "LEAVE AT" : "LEAVE TOMORROW AT";
+                            leaveDate.getDate() === now.getDate() ? t('leaveAt') : t('leaveTomorrowAt');
                     }
 
                     leaveTimeStr = formatTime(leaveDate);
@@ -813,10 +800,10 @@
                 } else {
                     const latestLeave = new Date(target.getTime() - totalDuration * 60000);
                     document.getElementById(`lbl-leave-${modeKey}`).innerText =
-                        modeData.tooLate || latestLeave.getDate() === now.getDate() ? "RECOMMENDED LEAVE" : "LEAVE TOMORROW AT";
-                    document.getElementById(`lbl-arrive-${modeKey}`).innerText = "TARGET CLASS";
+                        modeData.tooLate || latestLeave.getDate() === now.getDate() ? t('recommendedLeave') : t('leaveTomorrowAt');
+                    document.getElementById(`lbl-arrive-${modeKey}`).innerText = t('targetClass');
 
-                    leaveTimeStr = modeData.tooLate ? "Can't arrive" : formatTime(latestLeave);
+                    leaveTimeStr = modeData.tooLate ? t('cantArrive') : formatTime(latestLeave);
                     arriveTimeStr = formatTime(target);
                 }
 
@@ -857,7 +844,7 @@
         function updateStickyETA() {
             const mode = appState.modes[appState.selectedMode];
             const totalEst = mode.baseTravel + appState.safetyBuffer;
-            document.getElementById('sticky-eta-display').innerText = `ETA To Faculty : ${mode.noRoute ? '--' : totalEst} min`;
+            document.getElementById('sticky-eta-display').innerText = t('etaTo', mode.noRoute ? '--' : totalEst);
         }
 
         window.onload = function () {
@@ -869,6 +856,7 @@
     </script>
     <script src="lib/bcrypt.min.js"></script>
     <script src="js/store.js"></script>
+    <script src="js/lang.js"></script>
     <script>
         // ---------- Google Maps ----------
         let campusMap; // the map
@@ -923,15 +911,14 @@
             document.querySelector('header a[href="settings.html"] .text-slate-200').textContent = account.name;
             // Same total as the settings page: location type minutes + personal slider
             appState.safetyBuffer = SC.totalBuffer(account);
-            document.getElementById('current-buffer-display').textContent = `${appState.safetyBuffer} mins`;
+            showAccountText();
             document.getElementById('buffer-val').textContent = appState.safetyBuffer;
             SC.hideBufferForAdmin(account);
 
             if (account.role === 'admin') document.getElementById('admin-link').classList.replace('hidden', 'flex');
 
             const ready = SC.isSetUp(account);
-            document.getElementById('sticky-location').textContent = SC.LOCATION_NAME[account.locationType] ?? 'Not set';
-            document.getElementById('sticky-faculty').textContent = account.faculty || 'Not set';
+            document.getElementById('sticky-faculty').textContent = account.faculty || t('notSet');
             document.getElementById('destination-name').textContent = account.faculty;
             document.getElementById('destination-badge').classList.toggle('hidden', !ready);
             document.getElementById('open-commute-btn').classList.toggle('hidden', !ready);
@@ -940,6 +927,12 @@
             document.getElementById('setup-prompt').classList.toggle('flex', !ready);
             // Same picture as the settings page: the user's photo, or their first initial
             document.querySelectorAll('.user-avatar').forEach(el => SC.drawAvatar(el, account));
+        }
+
+        function showAccountText() {
+            document.getElementById('current-buffer-display').textContent = `${appState.safetyBuffer} ${t('mins')}`;
+            document.getElementById('sticky-location').textContent = t(account.locationType) ?? t('notSet');
+            if (!account.faculty) document.getElementById('sticky-faculty').textContent = t('notSet');
         }
 
         // ---------- Route ----------
@@ -971,22 +964,27 @@
             // Buses are RM1, or free for Malaysians on Smart Selangor. Train fares depend on the distance
             const trains = routes.bus?.trains ?? 0;
             const icon = trains && trains === names.length ? "fa-train" : "fa-bus"; // train icon if there's no bus at all
-            bus.cost = trains ? "Fare varies" : allSmart ? "Free" : "RM1";
+            bus.cost = trains ? "fareVaries" : allSmart ? "free" : "RM1";
             bus.icon = icon + " text-purple-600";
             document.getElementById("bus-icon").className = "fa-solid " + icon;
 
-            // e.g. "20 min walk, 9 min ride". Waiting only shows when there is a change of bus
-            const { walk, ride, wait } = routes.bus ?? {};
-            document.getElementById("bus-minutes").innerHTML = !routes.bus ? "" :
-                `<span><i class="fa-solid fa-person-walking"></i> ${walk} min walk</span>
-                 <span><i class="fa-solid ${icon}"></i> ${ride} min ride</span>` +
-                (wait ? `<span><i class="fa-solid fa-clock"></i> ${wait} min wait</span>` : "");
+            showBusMinutes();
             bus.leave = routes.bus?.leave;
             document.getElementById("bus-line").textContent = bus.line;
             document.getElementById("bus-line").classList.toggle("hidden", !bus.line);
             recalculateTimings(); // updates the cards and the ETA
         }
         drawRoute();
+        }
+
+        // e.g. "20 min walk, 9 min ride". Waiting only shows when there is a change of bus
+        function showBusMinutes() {
+            const { walk, ride, wait } = routes?.bus ?? {};
+            const icon = appState.modes.bus.icon;
+            document.getElementById("bus-minutes").innerHTML = !routes?.bus ? "" :
+                `<span><i class="fa-solid fa-person-walking"></i> ${t('walk', walk)}</span>
+                 <span><i class="fa-solid ${icon}"></i> ${t('ride', ride)}</span>` +
+                (wait ? `<span><i class="fa-solid fa-clock"></i> ${t('wait_', wait)}</span>` : "");
         }
 
         // Draws the line for the chosen transport
@@ -1018,7 +1016,7 @@
             const house = document.createElement("div");
             house.className = "w-9 h-9 rounded-full bg-indigo-600 border-2 border-white shadow-lg flex items-center justify-center text-white text-sm translate-y-1/2";
             house.innerHTML = '<i class="fa-solid fa-house"></i>';
-            homePin = new AdvancedMarkerElement({ map: campusMap, content: house, title: "Home" });
+            homePin = new AdvancedMarkerElement({ map: campusMap, content: house, title: t("home") });
         }
         homePin.position = routes.home ?? routeLines[0].getPath().getAt(0);
         bounds.extend(homePin.position);
@@ -1026,6 +1024,17 @@
         // zoom to fit the whole trip, above the bottom bar on phones
         campusMap.fitBounds(bounds, innerWidth < 640 ? { top: 170, bottom: 230, left: 40, right: 40 } : 80);
         }
+
+        // ---------- Language ----------
+        // Writes the text made by the code again, in the new language. Runs when a flag is clicked
+        document.addEventListener("newlang", () => {
+            showAccountText();
+            showBusMinutes();
+            recalculateTimings();
+            fillCompareTable();
+            updateCongestionZone(appState.currentZone);
+            if (homePin) homePin.title = t("home");
+        });
 
         // ---------- Search bar ----------
         const searchBox = document.getElementById("ai-prompt-input");
@@ -1038,8 +1047,8 @@
         searchBtn.disabled = true; // stops double clicks while ILMU is thinking
         try {
             const place = await SC.askServer("/search?q=" + encodeURIComponent(text), undefined, "GET");
-            if (!place.found) return alert("Sorry, I couldn't find that place. Try the faculty name.");
-            if (!place.lat || !place.lng) return alert(place.name + " has no location yet.");
+            if (!place.found) return alert(t("placeNotFound"));
+            if (!place.lat || !place.lng) return alert(t("placeNoLocation", place.name));
 
             const spot = { lat: place.lat, lng: place.lng };
             pin ??= new google.maps.marker.AdvancedMarkerElement({ map: campusMap });
@@ -1051,7 +1060,7 @@
             showRoute(place.found);
         } catch (error) {
             console.error(error);
-            alert("Search isn't working right now. Please try again.");
+            alert(t("searchFailed"));
         } finally {
             searchBtn.disabled = false;
         }

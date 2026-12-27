@@ -5,8 +5,6 @@ const SC = (() => {
   // Minutes added for getting out of each type of home
   const LOCATION_BUFFER = { highrise: 10, flat: 8, landed: 0 };
 
-  const LOCATION_NAME = { highrise: 'High Rise', landed: 'Landed', flat: 'Flat' };
-
   // A new account has none of these, so the map shows no commute until all three are set
   const isSetUp = (u) => Boolean(u.address && u.locationType && u.faculty);
 
@@ -180,5 +178,5 @@ const SC = (() => {
   }
 
   return { askServer, signUp, logIn, logOut, user, save, update, requireLogin, hideBufferForAdmin, drawAvatar,
-           LOCATION_BUFFER, LOCATION_NAME, isSetUp, totalBuffer };
+           LOCATION_BUFFER, isSetUp, totalBuffer };
 })();

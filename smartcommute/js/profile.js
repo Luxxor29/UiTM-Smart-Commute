@@ -1,29 +1,30 @@
 // Account Profile column on settings.html
 const byId = (id) => document.getElementById(id);
 const me = SC.requireLogin();
+let lastMessage = ['']; // the text under the boxes, so it can be shown again in the other language
 if (me) startProfile();
 
-function profileMessage(text, isError = false) {
-  byId('profileMessage').textContent = text;
+// Shows a text from js/lang.js
+function profileMessage(key, isError = false, value = '') {
+  lastMessage = [key, isError, value];
+  byId('profileMessage').textContent = key && t(key, value);
   byId('profileMessage').style.color = isError ? '#a30d0d' : '#047857';
 }
 
-const PROBLEMS = {
-  needNew: 'Enter a new password.', wrongOld: 'Old password is wrong.', badEmail: 'Enter a valid email address.',
-  emailTaken: 'That email already has an account.', shortPassword: 'Password must be at least 8 characters.',
-  longPassword: 'Password is too long.', demoOnly: 'The demo account cannot change its email or password.',
-  noServer: 'Not saved. Check that the server is running.'
-};
-const showProblem = (error) => profileMessage(PROBLEMS[error] ?? 'Not saved. Please log in again.', true);
+// error is the code from the server, e.g. 'wrongOld'
+function showProblem(error) {
+  if (error === 'noServer') error = 'notSaved';
+  profileMessage(t(error) ? error : 'logInAgain', true);
+}
 
-// Pop-up that says what was saved, e.g. showSaved('name', 'email').
+// Pop-up that says what was saved, e.g. showSaved('name', 'email'), using the words in js/lang.js.
 // If it is already open, the new items are added to it.
 let savedItems = [];
 function showSaved(...items) {
   const popup = byId('savedPopup');
   savedItems = popup.open ? [...new Set([...savedItems, ...items])] : items;
-  byId('savedText').textContent =
-    `Your ${new Intl.ListFormat('en').format(savedItems)} ${savedItems.length > 1 ? 'have' : 'has'} been updated.`;
+  const words = new Intl.ListFormat(currentLang()).format(savedItems.map(item => t(item).toLowerCase()));
+  byId('savedText').textContent = t(savedItems.length > 1 ? 'savedMany' : 'savedOne', words);
   if (!popup.open) popup.showModal();
 }
 
@@ -39,8 +40,8 @@ function showHome(typed) {
   const { address, homeLat } = SC.user();
   if (byId('address').value.trim() === typed) byId('address').value = address; // unless they are typing again
   if (address && homeLat === null) {
-    profileMessage("Saved, but Google couldn't find this place. Try adding the area, e.g. Seksyen 7.", true);
-  } else profileMessage(homeLat ? 'Saved as the closest match on Google Maps.' : 'Saved.');
+    profileMessage('homeNotFound', true);
+  } else profileMessage(homeLat ? 'homeMatched' : 'saved');
 }
 
 // Makes one card for each Active faculty in Firestore, so the admin's changes show up here
@@ -48,7 +49,8 @@ async function loadFaculties() {
   const track = byId('carouselTrack');
   const faculties = await SC.askServer('/faculties', undefined, 'GET');
   if (faculties.error) {
-    track.firstElementChild.textContent = 'Could not load the faculties. Check that the server is running, then refresh.';
+    track.firstElementChild.dataset.t = 'facultiesError'; // so the flags can translate it too
+    track.firstElementChild.textContent = t('facultiesError');
     return;
   }
   track.replaceChildren(...faculties.map(({ code, name, icon: savedIcon }) => {
@@ -74,9 +76,16 @@ async function loadFaculties() {
   // Updates the arrows and page dots now, and again whenever the cards change size
   if (faculties.length) new ResizeObserver(updateCarousel).observe(track.firstElementChild);
   if (me.faculty && !faculties.some(f => f.code === me.faculty)) {
-    profileMessage(`Your faculty (${me.faculty}) is no longer available. Please choose another one.`, true);
+    profileMessage('facultyGone', true, me.faculty);
   }
 }
+
+// Runs when a flag is clicked: writes the text made by the code again, in the new language
+document.addEventListener('newlang', () => {
+  selectLocation(locationType);
+  if (me.role !== 'admin') selectPreset(presetBuffer);
+  profileMessage(...lastMessage);
+});
 
 function startProfile() {
   byId('name').value = me.name;
@@ -90,25 +99,25 @@ function startProfile() {
   if (me.role !== 'admin') selectPreset(Math.min(me.buffer, 15)); // older test accounts could have 30
   SC.hideBufferForAdmin(me);
 
-  if (!SC.isSetUp(me)) profileMessage('Set your home location, location type and faculty to see your commute on the map.');
+  if (!SC.isSetUp(me)) profileMessage('finishSetup');
 
   byId('editName').addEventListener('click', () => byId('name').select());
 
   // Name and home location save by themselves when you press Enter or click away
-  for (const [field, label] of [['name', 'name'], ['address', 'home location']]) {
+  for (const [field, label] of [['name', 'name'], ['address', 'homeLocation']]) {
     byId(field).addEventListener('keydown', (event) => {
       if (event.key === 'Enter') { event.preventDefault(); byId(field).blur(); } // saves only this box
     });
     byId(field).addEventListener('change', async () => {
       const value = byId(field).value.trim();
-      if (field === 'name' && !value) return profileMessage('Name cannot be empty.', true);
+      if (field === 'name' && !value) return profileMessage('nameEmpty', true);
       if (value === SC.user()[field]) return; // nothing changed
-      if (field === 'address') profileMessage('Finding your home on Google Maps...');
+      if (field === 'address') profileMessage('findingHome');
       const error = await SC.update({ [field]: value });
       if (error) return showProblem(error);
       SC.drawAvatar(byId('avatar'), SC.user());
       if (field === 'address') showHome(value);
-      else profileMessage('Saved.');
+      else profileMessage('saved');
       showSaved(label);
     });
   }
@@ -128,8 +137,8 @@ function startProfile() {
       const error = await SC.update({ photo: canvas.toDataURL('image/jpeg', 0.85) });
       if (error) return showProblem(error);
       SC.drawAvatar(byId('avatar'), SC.user());
-      profileMessage('Picture updated.');
-    } catch { profileMessage('Could not use that picture.', true); }
+      profileMessage('pictureUpdated');
+    } catch { profileMessage('badPicture', true); }
   });
 
   // Leaving both password boxes empty keeps the current password
@@ -137,11 +146,11 @@ function startProfile() {
     event.preventDefault();
     const name = byId('name').value.trim(), newPassword = byId('password').value, oldPassword = byId('oldPassword').value;
     const email = byId('email').value.trim(), address = byId('address').value.trim();
-    if (!name) return profileMessage('Name cannot be empty.', true);
-    if (oldPassword && !newPassword) return profileMessage(PROBLEMS.needNew, true);
+    if (!name) return profileMessage('nameEmpty', true);
+    if (oldPassword && !newPassword) return profileMessage('needNew', true);
     const button = byId('profileForm').querySelector('button:not([type])');
     button.disabled = true;
-    profileMessage('Saving...');
+    profileMessage('saving');
     // Sends the cards and slider too, so Firestore always matches what is on the page
     const before = SC.user();
     const { locationType, faculty, buffer } = before;
@@ -154,11 +163,11 @@ function startProfile() {
     byId('password').value = byId('oldPassword').value = '';
     SC.drawAvatar(byId('avatar'), SC.user());
     if ('address' in homeChange) showHome(address);
-    else profileMessage('Saved.');
+    else profileMessage('saved');
     const saved = [];
     if (name !== before.name) saved.push('name');
     if (email.toLowerCase() !== before.email) saved.push('email');
-    if (address !== before.address) saved.push('home location');
+    if (address !== before.address) saved.push('homeLocation');
     if (newPassword) saved.push('password');
     if (saved.length) showSaved(...saved);
   });
